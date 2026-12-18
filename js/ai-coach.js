@@ -10,7 +10,7 @@ const AI = (() => {
   function providerName() { return s().provider === 'groq' ? 'Groq' : 'Gemini'; }
 
   async function gemini(messages, system, json) {
-    const model = s().geminiModel || 'gemini-2.5-flash';
+    const model = s().geminiModel || 'gemini-3.5-flash-lite';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(s().geminiKey)}`;
     const body = {
       contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),

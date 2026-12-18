@@ -13,7 +13,7 @@ const Store = (() => {
     settings: {
       theme: 'auto', rate: 1, captureMode: 'both', jaDisplay: 0, quizTime: 3, reflexTime: 5,
       voiceEn: '', voiceJa: '', enLang: 'en-US',
-      provider: 'gemini', geminiKey: '', geminiModel: 'gemini-2.5-flash',
+      provider: 'gemini', geminiKey: '', geminiModel: 'gemini-3.5-flash-lite',
       groqKey: '', groqModel: 'llama-3.3-70b-versatile',
       gistToken: '', gistId: '', hideTip: false
     },
@@ -37,6 +37,7 @@ const Store = (() => {
   function load() {
     try { data = merge(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
     catch (e) { data = defaults(); }
+    if (data.settings.geminiModel === 'gemini-2.5-flash') { data.settings.geminiModel = 'gemini-3.5-flash-lite'; save(); }
   }
   function save() {
     data.updatedAt = Date.now();
