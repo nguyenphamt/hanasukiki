@@ -1218,9 +1218,10 @@ route('settings', v => {
 
     <div class="card"><h3>📲 Ứng dụng</h3>
       ${App.installEvt ? '<button class="btn primary block" id="installBtn">⬇️ Cài ứng dụng ra màn hình chính</button>' : '<p class="muted"><small>Nếu chưa cài: Chrome ⋮ → “Thêm vào màn hình chính”.</small></p>'}
+      <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.0 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.5 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1262,6 +1263,14 @@ route('settings', v => {
     try { Store.importObj(JSON.parse(await f.text())); toast('✅ Đã nhập tiến độ'); applyTheme(); render(); }
     catch (err) { toast('❌ ' + err.message, 5000); }
   };
+  $('#checkUpd').onclick = async () => {
+    try {
+      toast('⏳ Đang kiểm tra bản mới…');
+      if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); }
+      location.reload();
+    } catch (e) { location.reload(); }
+  };
   $('#showTip').onclick = () => { Store.set('hideTip', false); location.hash = '#/'; };
   $('#reset').onclick = () => { if (confirm('Xóa toàn bộ tiến độ, thẻ ôn tập và bài học AI? (API key được giữ lại)')) { Store.reset(); toast('Đã xóa tiến độ'); render(); } };
   bindInstall();
@@ -1294,11 +1303,16 @@ window.addEventListener('offline', updateNet);
   window.addEventListener('hashchange', render);
   render();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) { refreshing = true; location.reload(); }
+    });
     navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         nw && nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('🔄 Đã có bản cập nhật — đóng và mở lại app để dùng bản mới', 5000);
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('🔄 Đang cập nhật bản mới…', 3000);
         });
       });
     }).catch(() => {});
