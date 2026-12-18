@@ -222,7 +222,7 @@ function bindInstall() {
 }
 
 route('', v => {
-  setTitle('Học Anh – Nhật');
+  setTitle('Kiki');
   const due = SRS.due().length;
   const todayN = Object.values(Store.today()).reduce((a, b) => a + b, 0);
   const hr = new Date().getHours();
