@@ -954,6 +954,7 @@ route('ja/vocab', (v, p) => {
   function draw() {
     const d = Store.settings.jaDisplay || 0;
     const MODES = ['Mới học', 'Quen chữ', 'Thử thách'];
+    const meanHtml = x => `${x.en ? `<span class="pill">EN</span> ${esc(x.en)} · ` : ''}<span class="pill">VI</span> ${esc(x.vi)}`;
     if (mode === 'card') {
       const it = deck[idx];
       if (!it) { v.innerHTML = '<div class="card">Chưa có từ nào.</div>'; return; }
@@ -961,9 +962,9 @@ route('ja/vocab', (v, p) => {
       const front = dir === 'ja2vi'
         ? `<div class="jd-${d}"><div class="jp" style="font-size:2.2rem;line-height:1.8">${f.html}</div><div class="romaji">${esc(it.r)}</div></div>
            <div class="row" style="justify-content:center;margin-top:8px">${sayBtn(f.plain, JA, 0.9, '🔊 Nghe')}${sayBtn(f.plain, JA, 0.65, '🐢 Chậm')}</div>`
-        : `<p class="muted" style="margin-bottom:4px">Nói bằng tiếng Nhật:</p><div class="big" style="font-size:1.7rem;margin:12px 0">🇻🇳 ${esc(it.vi)}</div>`;
+        : `<p class="muted" style="margin-bottom:4px">Nói bằng tiếng Nhật:</p><div class="big" style="font-size:1.35rem;margin:12px 0">${meanHtml(it)}</div>`;
       const back = dir === 'ja2vi'
-        ? `<div class="card soft"><div class="big">🇻🇳 ${esc(it.vi)}</div></div>`
+        ? `<div class="card soft"><div class="big" style="font-size:1.15rem">${meanHtml(it)}</div></div>`
         : `<div class="card soft jd-${d}"><div class="jp" style="font-size:2rem;line-height:1.8">${f.html}</div><div class="romaji">${esc(it.r)}</div>
            <div class="row" style="justify-content:center;margin-top:6px">${sayBtn(f.plain, JA, 0.9, '🔊 Nghe')}${sayBtn(f.plain, JA, 0.65, '🐢 Chậm')}</div></div>`;
 
@@ -1000,18 +1001,18 @@ route('ja/vocab', (v, p) => {
       });
     } else {
       const q = query.trim().toLowerCase();
-      const list = D.vocab.words.filter(x => (topic === 'all' || x.t === topic) && (!q || x.vi.toLowerCase().includes(q) || x.r.toLowerCase().includes(q) || x.f.includes(q)));
+      const list = D.vocab.words.filter(x => (topic === 'all' || x.t === topic) && (!q || x.vi.toLowerCase().includes(q) || (x.en || '').toLowerCase().includes(q) || x.r.toLowerCase().includes(q) || x.f.includes(q)));
       v.innerHTML = `
         <div class="seg" style="margin-bottom:8px"><button data-m="card">🃏 Flashcard</button><button data-m="list" class="on">📋 Danh sách (${D.vocab.words.length})</button></div>
         ${chips(topics, topic, 'data-t')}
-        <input type="search" id="vq" value="${esc(query)}" placeholder="Tìm từ (tiếng Việt, romaji, chữ Nhật)…" style="margin-bottom:8px">
+        <input type="search" id="vq" value="${esc(query)}" placeholder="Tìm từ (EN, VI, romaji, chữ Nhật)…" style="margin-bottom:8px">
         <div class="jd-${d}">${list.map(x => {
-          const f = furi(x.f), k = 'jv:' + x.id;
-          return `<div class="card row between">
+        const f = furi(x.f), k = 'jv:' + x.id;
+        return `<div class="card row between">
             <div style="flex:1"><div class="jp" style="font-size:1.35rem;line-height:1.7">${f.html}</div>
-              <div class="romaji">${esc(x.r)}</div><div>🇻🇳 ${esc(x.vi)}</div></div>
+              <div class="romaji">${esc(x.r)}</div><div style="margin-top:2px">${meanHtml(x)}</div></div>
             <div class="row">${sayBtn(f.plain, JA, 0.9, '🔊')}${srsBtn(k)}</div></div>`;
-        }).join('') || '<div class="card">Không tìm thấy từ phù hợp.</div>'}</div>`;
+      }).join('') || '<div class="card">Không tìm thấy từ phù hợp.</div>'}</div>`;
       const vq = $('#vq');
       if (vq) { vq.oninput = e => { query = e.target.value; draw(); }; vq.focus(); vq.setSelectionRange(query.length, query.length); }
     }
@@ -1094,7 +1095,7 @@ route('listen-auto', v => {
   }
   function startBg(it) {
     if (!bgAudio) return;
-    try { getSilentAudio().play().catch(() => {}); } catch (_) {}
+    try { getSilentAudio().play().catch(() => { }); } catch (_) { }
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({ title: it ? it.text : 'Kiki', artist: 'Kiki · Nghe thụ động' });
@@ -1103,12 +1104,12 @@ route('listen-auto', v => {
         navigator.mediaSession.setActionHandler('play', () => { if (!playing && list.length) { playing = true; runId++; updateControls(); loop(runId); } });
         navigator.mediaSession.setActionHandler('nexttrack', () => { $('#apNext') && $('#apNext').click(); });
         navigator.mediaSession.setActionHandler('previoustrack', () => { $('#apPrev') && $('#apPrev').click(); });
-      } catch (_) {}
+      } catch (_) { }
     }
   }
   function stopBg() {
-    if (silentEl) { try { silentEl.pause(); } catch (_) {} }
-    if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {} }
+    if (silentEl) { try { silentEl.pause(); } catch (_) { } }
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'paused'; } catch (_) { } }
   }
 
   function buildList() {
@@ -1132,10 +1133,10 @@ route('listen-auto', v => {
   buildList();
 
   async function reqWake() {
-    try { if ('wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    try { if ('wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) { }
   }
   function relWake() {
-    if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+    if (wakeLock) { try { wakeLock.release(); } catch (_) { } wakeLock = null; }
   }
   function stopPlay() { playing = false; runId++; Speech.stopAll(); relWake(); stopBg(); }
   onCleanup(() => { stopPlay(); const ov = $('#blackOv'); if (ov) ov.remove(); });
@@ -1559,7 +1560,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.10 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.11 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
