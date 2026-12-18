@@ -1,6 +1,6 @@
 /* Service Worker: mở app nhanh & học được khi mất mạng.
    Chiến lược: stale-while-revalidate cho file cùng domain; API bên ngoài (AI, GitHub) đi thẳng mạng. */
-const CACHE = 'nihon-v1.0.9';
+const CACHE = 'nihon-v1.0.10';
 const SHELL = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/sync.js', './js/srs.js', './js/audio-speech.js', './js/ai-coach.js', './js/app.js',

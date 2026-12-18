@@ -1075,8 +1075,41 @@ route('listen-auto', v => {
     { id: 'srs', name: '🧠 Thẻ đang ôn (SRS)' }
   ];
   let src = 'enS', playing = false, idx = 0, list = [];
-  let readVi = true, slowFirst = true, pauseSec = 2, doShuffle = false;
-  let runId = 0, wakeLock = null;
+  let readVi = true, slowFirst = true, pauseSec = 2, doShuffle = false, bgAudio = false;
+  let runId = 0, wakeLock = null, silentEl = null;
+
+  // Tạo file WAV im lặng 1 giây (44 bytes header + 8000 bytes 0) để giữ phiên âm thanh nền trên Android
+  function getSilentAudio() {
+    if (silentEl) return silentEl;
+    const len = 8000, buf = new ArrayBuffer(44 + len), dv = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); dv.setUint32(4, 36 + len, true); w(8, 'WAVEfmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+    w(36, 'data'); dv.setUint32(40, len, true);
+    new Uint8Array(buf, 44).fill(128);
+    silentEl = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+    silentEl.loop = true; silentEl.volume = 0.01;
+    return silentEl;
+  }
+  function startBg(it) {
+    if (!bgAudio) return;
+    try { getSilentAudio().play().catch(() => {}); } catch (_) {}
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: it ? it.text : 'Kiki', artist: 'Kiki · Nghe thụ động' });
+        navigator.mediaSession.playbackState = 'playing';
+        navigator.mediaSession.setActionHandler('pause', () => { stopPlay(); updateCard(list[idx]); updateControls(); });
+        navigator.mediaSession.setActionHandler('play', () => { if (!playing && list.length) { playing = true; runId++; updateControls(); loop(runId); } });
+        navigator.mediaSession.setActionHandler('nexttrack', () => { $('#apNext') && $('#apNext').click(); });
+        navigator.mediaSession.setActionHandler('previoustrack', () => { $('#apPrev') && $('#apPrev').click(); });
+      } catch (_) {}
+    }
+  }
+  function stopBg() {
+    if (silentEl) { try { silentEl.pause(); } catch (_) {} }
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {} }
+  }
 
   function buildList() {
     let raw = [];
@@ -1104,14 +1137,15 @@ route('listen-auto', v => {
   function relWake() {
     if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
   }
-  function stopPlay() { playing = false; runId++; Speech.stopAll(); relWake(); }
-  onCleanup(stopPlay);
+  function stopPlay() { playing = false; runId++; Speech.stopAll(); relWake(); stopBg(); }
+  onCleanup(() => { stopPlay(); const ov = $('#blackOv'); if (ov) ov.remove(); });
 
   async function loop(myRun) {
     await reqWake();
     while (playing && myRun === runId && list.length) {
       const it = list[idx % list.length];
       updateCard(it);
+      startBg(it);
       if (readVi && it.vi) {
         await Speech.speak(it.vi, 'vi-VN', 1.05);
         if (!playing || myRun !== runId) break;
@@ -1159,9 +1193,10 @@ route('listen-auto', v => {
         <div class="switch"><label for="apVi">Đọc nghĩa tiếng Việt trước</label><input type="checkbox" id="apVi" ${readVi ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
         <div class="switch"><label for="apSlow">Đọc chậm (0.75x) rồi đọc thường (1.0x)</label><input type="checkbox" id="apSlow" ${slowFirst ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
         <div class="switch"><label for="apShuf">Trộn ngẫu nhiên</label><input type="checkbox" id="apShuf" ${doShuffle ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
+        <div class="switch"><label for="apBg"><b>Phát khi tắt màn hình (chạy nền)</b><br><small class="muted">Hiện điều khiển trên màn hình khóa (tùy hãng máy)</small></label><input type="checkbox" id="apBg" ${bgAudio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
         <label class="f">Nghỉ giữa các câu để nhẩm theo</label>
         <div class="seg">${[1, 2, 4].map(s => `<button data-ps="${s}" class="${pauseSec === s ? 'on' : ''}">${s} giây</button>`).join('')}</div>
-        <p class="muted" style="margin-top:8px"><small>💡 Màn hình sẽ tự giữ sáng khi đang phát để Android không ngắt giọng đọc. Bạn có thể giảm độ sáng màn hình và cắm tai nghe.</small></p>
+        <button class="btn block" id="apBlack" style="margin-top:12px">🌙 Màn hình đen (bỏ túi, tiết kiệm pin)</button>
       </div>`;
     updateCard(list[idx]);
     $$('[data-src]', v).forEach(b => b.onclick = () => { stopPlay(); src = b.dataset.src; buildList(); draw(); });
@@ -1174,6 +1209,16 @@ route('listen-auto', v => {
     $('#apVi').onchange = e => { readVi = e.target.checked; };
     $('#apSlow').onchange = e => { slowFirst = e.target.checked; };
     $('#apShuf').onchange = e => { const was = playing; stopPlay(); doShuffle = e.target.checked; buildList(); updateCard(list[idx]); if (was) { playing = true; runId++; updateControls(); loop(runId); } };
+    $('#apBg').onchange = e => { bgAudio = e.target.checked; if (bgAudio && playing) startBg(list[idx]); else if (!bgAudio) stopBg(); };
+    $('#apBlack').onclick = () => {
+      let ov = $('#blackOv'); if (ov) return;
+      ov = document.createElement('div'); ov.id = 'blackOv';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:999;background:#000;color:#475569;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;user-select:none';
+      ov.innerHTML = '<div>🎧 Đang nghe thụ động<br><small>Chạm đúp (2 lần) để mở lại màn hình</small></div>';
+      let lastTap = 0;
+      ov.onclick = () => { const now = Date.now(); if (now - lastTap < 350) ov.remove(); lastTap = now; };
+      document.body.appendChild(ov);
+    };
     $$('[data-ps]', v).forEach(b => b.onclick = () => { pauseSec = +b.dataset.ps; $$('[data-ps]', v).forEach(x => x.classList.toggle('on', x === b)); });
   }
   draw();
@@ -1514,7 +1559,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.9 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.10 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
