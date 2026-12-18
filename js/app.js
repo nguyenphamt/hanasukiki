@@ -8,7 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const JA = 'ja-JP';
 const EN = () => Store.settings.enLang || 'en-US';
-function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; }
 function toast(msg, ms = 2600) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
@@ -56,7 +56,7 @@ function enItems(type) {
 }
 function enCats(type) {
   return [{ id: 'all', name: 'Tất cả' }, ...D.en.cats,
-    ...lessonsOf('en').filter(l => (l[type] || []).length).map(l => ({ id: 'L:' + l.id, name: '📘 ' + l.title }))];
+  ...lessonsOf('en').filter(l => (l[type] || []).length).map(l => ({ id: 'L:' + l.id, name: '📘 ' + l.title }))];
 }
 function jaPhrases() {
   const list = D.ja.phrases.map(x => ({ ...x }));
@@ -86,7 +86,7 @@ function parseHash() {
   return { path: p.replace(/\/$/, ''), params: Object.fromEntries(new URLSearchParams(q)) };
 }
 async function render() {
-  cleanups.forEach(f => { try { f(); } catch (_) {} }); cleanups = [];
+  cleanups.forEach(f => { try { f(); } catch (_) { } }); cleanups = [];
   Speech.stopAll();
   const { path, params } = parseHash();
   const fn = routes[path] || routes[''];
@@ -126,7 +126,7 @@ function bindMic(btn, { lang, interimEl, onResult }) {
     starting = null;
   }
   async function stop() {
-    if (starting) { try { await starting; } catch (_) {} }
+    if (starting) { try { await starting; } catch (_) { } }
     if (!ctrl) return;
     const c = ctrl; ctrl = null; toggled = false;
     btn.classList.remove('rec'); btn.classList.add('busy'); setI('⏳ Đang xử lý…');
@@ -137,7 +137,7 @@ function bindMic(btn, { lang, interimEl, onResult }) {
   }
   btn.addEventListener('pointerdown', e => {
     e.preventDefault();
-    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    try { btn.setPointerCapture(e.pointerId); } catch (_) { }
     if (toggled) { stop(); return; }
     downAt = Date.now(); start();
   });
@@ -261,10 +261,10 @@ route('', v => {
    TIẾNG ANH
    ========================================================= */
 route('en', v => {
-  setTitle('Tiếng Anh thực chiến');
+  setTitle('ENGGG');
   const ls = lessonsOf('en');
   v.innerHTML = `
-    <div class="card soft">Nền ~700 TOEIC: bạn không thiếu ngữ pháp — bạn thiếu <b>mẫu nối âm thực tế</b> và <b>khung câu phản xạ sẵn</b>. Mỗi bài 5–10 phút.</div>
+    <div class="card soft">AHIHI <b>mẫu nối âm thực tế</b> và <b>khung câu phản xạ sẵn</b>. Mỗi bài 5–10 phút.</div>
     <div class="stack">
       ${tile('#/en/listen', '👂', '1. Giải mã nghe thực tế', 'Nghe mù 1.0x → nghe chậm & điền cụm khuyết → xem “giải phẫu nối âm”.')}
       ${tile('#/en/shadow', '🗣️', '2. Luyện trôi chảy (Shadowing)', 'Nghe mẫu → giữ mic đọc theo, máy chấm % khớp từ → tự phát Mẫu → Giọng bạn để so nhịp.')}
@@ -457,7 +457,7 @@ route('en/reflex', (v, p) => {
    TIẾNG NHẬT
    ========================================================= */
 route('ja', v => {
-  setTitle('Tiếng Nhật từ con số 0');
+  setTitle('NIHONGO');
   const ls = lessonsOf('ja');
   v.innerHTML = `
     <div class="card soft">Lộ trình: <b>Nghe – Nhìn mặt chữ – Bật ra tiếng ngay</b>. Tuần 1–2 thuộc Hiragana & Katakana, sau đó luyện nhịp và mẫu câu sống còn.</div>
@@ -527,7 +527,27 @@ route('ja/kana', (v, p) => {
   draw();
 });
 
-/* ---------- Luyện viết chữ (Canvas cảm ứng) ---------- */
+/* ---------- Luyện viết chữ (Canvas cảm ứng + Thứ tự nét KanjiVG) ---------- */
+const kvgCache = {};
+async function loadKvg(ch) {
+  if (!ch || ch.length !== 1) return null;
+  const hex = ch.codePointAt(0).toString(16).padStart(5, '0');
+  if (kvgCache[hex] !== undefined) return kvgCache[hex];
+  try {
+    const res = await fetch(`https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${hex}.svg`);
+    if (!res.ok) { kvgCache[hex] = null; return null; }
+    const txt = await res.text();
+    const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+    const paths = [...doc.querySelectorAll('path[d]')].map(p => p.getAttribute('d'));
+    const nums = [...doc.querySelectorAll('text')].map(t => {
+      const m = (t.getAttribute('transform') || '').match(/matrix\([^)]+\s+([\d.]+)\s+([\d.]+)\)/);
+      return m ? { n: t.textContent.trim(), x: +m[1], y: +m[2] } : null;
+    }).filter(Boolean);
+    kvgCache[hex] = paths.length ? { paths, nums } : null;
+  } catch (_) { kvgCache[hex] = null; }
+  return kvgCache[hex];
+}
+
 route('ja/write', (v, p) => {
   setTitle('Luyện viết chữ', '#/ja');
   let sc = p.s === 'k' ? 'k' : 'h', g = 'basic', idx = 0, showGuide = true;
@@ -548,10 +568,11 @@ route('ja/write', (v, p) => {
       <div class="seg" style="margin-bottom:8px"><button data-sc="h" class="${sc === 'h' ? 'on' : ''}">Hiragana あ</button><button data-sc="k" class="${sc === 'k' ? 'on' : ''}">Katakana ア</button></div>
       ${chips(GROUPS, g, 'data-g')}
       <div class="card center">
-        <div class="row between"><span class="pill">${idx + 1}/${list.length}</span><b class="romaji" style="font-size:1.3rem">${esc(cur.r)}</b>${sayBtn(cur.k, JA, 0.8, '🔊 Nghe')}</div>
+        <div class="row between"><span class="pill">${idx + 1}/${list.length}</span><b class="romaji" style="font-size:1.3rem">${esc(cur.r)}</b><span class="pill" id="scnt">…</span>${sayBtn(cur.k, JA, 0.8, '🔊 Nghe')}</div>
         ${mn ? `<p class="muted" style="margin:.3rem 0"><small>💡 ${esc(mn)}</small></p>` : ''}
         <div class="pad-wrap"><canvas id="pad" width="300" height="300"></canvas></div>
         <div class="row" style="justify-content:center">
+          <button class="btn sm" id="anim" disabled>▶ Xem nét</button>
           <button class="btn sm" id="undo">↩ Hoàn tác</button>
           <button class="btn sm" id="clr">🗑 Xóa</button>
           <button class="btn sm ${showGuide ? 'on' : ''}" id="guide">👁 ${showGuide ? 'Ẩn mẫu' : 'Hiện mẫu'}</button>
@@ -568,9 +589,16 @@ route('ja/write', (v, p) => {
 
     const canvas = $('#pad');
     const ctx = canvas.getContext('2d');
-    const S = 300;
-    let strokes = [], curStroke = null;
+    const S = 300, K = S / 109;
+    let strokes = [], curStroke = null, kvg = null, animIdx = -1, animTimer = null;
     const isDark = () => document.documentElement.dataset.theme === 'dark';
+    onCleanup(() => clearInterval(animTimer));
+
+    function drawKvgPaths(c, paths, color, lw, count) {
+      c.save(); c.scale(K, K); c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+      for (let i = 0; i < Math.min(count, paths.length); i++) c.stroke(new Path2D(paths[i]));
+      c.restore();
+    }
 
     function renderPad() {
       ctx.clearRect(0, 0, S, S);
@@ -583,14 +611,26 @@ route('ja/write', (v, p) => {
       ctx.moveTo(0, S / 2); ctx.lineTo(S, S / 2);
       ctx.stroke();
       ctx.restore();
-      // Chữ mẫu mờ
+
+      // Chữ mẫu mờ + thứ tự nét 1, 2, 3...
       if (showGuide) {
-        ctx.save();
-        ctx.fillStyle = isDark() ? 'rgba(148,163,184,.22)' : 'rgba(100,116,139,.2)';
-        ctx.font = `${cur.k.length > 1 ? 150 : 210}px "Noto Sans JP", "Hiragino Sans", sans-serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(cur.k, S / 2, S / 2 + 8);
-        ctx.restore();
+        if (kvg) {
+          drawKvgPaths(ctx, kvg.paths, isDark() ? 'rgba(148,163,184,.28)' : 'rgba(100,116,139,.24)', 5.5, kvg.paths.length);
+          if (animIdx >= 0) drawKvgPaths(ctx, kvg.paths, '#4f46e5', 6.5, animIdx + 1);
+          ctx.save();
+          ctx.fillStyle = isDark() ? '#818cf8' : '#4f46e5';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          for (const t of kvg.nums) ctx.fillText(t.n, t.x * K, t.y * K);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.fillStyle = isDark() ? 'rgba(148,163,184,.22)' : 'rgba(100,116,139,.2)';
+          ctx.font = `${cur.k.length > 1 ? 150 : 210}px "Noto Sans JP", "Hiragino Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(cur.k, S / 2, S / 2 + 8);
+          ctx.restore();
+        }
       }
       // Nét người dùng vẽ
       ctx.save();
@@ -606,12 +646,23 @@ route('ja/write', (v, p) => {
       ctx.restore();
     }
 
+    loadKvg(cur.k).then(data => {
+      if (!document.body.contains(canvas)) return;
+      kvg = data;
+      const scnt = $('#scnt');
+      if (scnt) scnt.textContent = kvg ? `${kvg.paths.length} nét` : cur.k;
+      const ab = $('#anim');
+      if (ab && kvg) ab.disabled = false;
+      renderPad();
+    });
+
     function pt(e) {
       const r = canvas.getBoundingClientRect();
       return [(e.clientX - r.left) * S / r.width, (e.clientY - r.top) * S / r.height];
     }
     canvas.addEventListener('pointerdown', e => {
       e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+      clearInterval(animTimer); animIdx = -1;
       curStroke = [pt(e)]; strokes.push(curStroke); renderPad();
     });
     canvas.addEventListener('pointermove', e => {
@@ -622,6 +673,16 @@ route('ja/write', (v, p) => {
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);
 
+    $('#anim').onclick = () => {
+      if (!kvg) return;
+      showGuide = true; $('#guide').classList.add('on'); $('#guide').textContent = '👁 Ẩn mẫu';
+      clearInterval(animTimer); animIdx = 0; renderPad();
+      animTimer = setInterval(() => {
+        animIdx++;
+        if (animIdx >= kvg.paths.length) { clearInterval(animTimer); animIdx = -1; }
+        renderPad();
+      }, 700);
+    };
     $('#undo').onclick = () => { strokes.pop(); renderPad(); $('#wfb').innerHTML = ''; };
     $('#clr').onclick = () => { strokes = []; renderPad(); $('#wfb').innerHTML = ''; };
     $('#guide').onclick = () => { showGuide = !showGuide; $('#guide').classList.toggle('on', showGuide); $('#guide').textContent = showGuide ? '👁 Ẩn mẫu' : '👁 Hiện mẫu'; renderPad(); };
@@ -632,17 +693,31 @@ route('ja/write', (v, p) => {
         const x = c.getContext('2d'); drawFn(x);
         const d = x.getImageData(0, 0, 100, 100).data;
         const mask = new Uint8Array(10000);
-        for (let i = 0; i < 10000; i++) mask[i] = d[i * 4 + 3] > 30 ? 1 : 0;
+        for (let i = 0; i < 10000; i++) mask[i] = d[i * 4 + 3] > 40 ? 1 : 0;
         return mask;
       };
-      const ref = off(x => {
-        x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 5;
-        x.font = `${cur.k.length > 1 ? 50 : 70}px "Noto Sans JP", "Hiragino Sans", sans-serif`;
-        x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.strokeText(cur.k, 50, 53); x.fillText(cur.k, 50, 53);
+      // Vùng chữ mẫu chuẩn (giãn nhẹ để dung sai tay vẽ)
+      const refStrict = off(x => {
+        if (kvg) {
+          x.scale(100 / 109, 100 / 109); x.strokeStyle = '#000'; x.lineWidth = 8; x.lineCap = 'round'; x.lineJoin = 'round';
+          kvg.paths.forEach(d => x.stroke(new Path2D(d)));
+        } else {
+          x.fillStyle = '#000'; x.font = `${cur.k.length > 1 ? 50 : 70}px "Noto Sans JP", "Hiragino Sans", sans-serif`;
+          x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(cur.k, 50, 53);
+        }
+      });
+      const refTol = off(x => {
+        if (kvg) {
+          x.scale(100 / 109, 100 / 109); x.strokeStyle = '#000'; x.lineWidth = 14; x.lineCap = 'round'; x.lineJoin = 'round';
+          kvg.paths.forEach(d => x.stroke(new Path2D(d)));
+        } else {
+          x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 4;
+          x.font = `${cur.k.length > 1 ? 50 : 70}px "Noto Sans JP", "Hiragino Sans", sans-serif`;
+          x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText(cur.k, 50, 53); x.fillText(cur.k, 50, 53);
+        }
       });
       const usr = off(x => {
-        x.strokeStyle = '#000'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+        x.strokeStyle = '#000'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
         for (const st of strokes) {
           if (!st.length) continue;
           x.beginPath(); x.moveTo(st[0][0] / 3, st[0][1] / 3);
@@ -650,16 +725,25 @@ route('ja/write', (v, p) => {
           x.stroke();
         }
       });
-      let hit = 0, uCnt = 0, rCnt = 0;
+      let uInRef = 0, uCnt = 0, rHit = 0, rCnt = 0;
       for (let i = 0; i < 10000; i++) {
-        if (usr[i]) { uCnt++; if (ref[i]) hit++; }
-        if (ref[i]) rCnt++;
+        if (usr[i]) { uCnt++; if (refTol[i]) uInRef++; }
+        if (refStrict[i]) { rCnt++; if (usr[i]) rHit++; }
       }
-      const prec = uCnt ? hit / uCnt : 0, rec = rCnt ? hit / rCnt : 0;
-      const pct = Math.min(100, Math.round(100 * (prec * 0.55 + rec * 0.45) * 1.25));
+      const prec = uCnt ? uInRef / uCnt : 0; // nét vẽ có nằm trong chữ mẫu không
+      const rec = rCnt ? Math.min(1, (rHit / rCnt) * 1.35) : 0; // đã tô đủ các phần của chữ mẫu chưa
+      let f1 = (prec + rec) ? (2 * prec * rec) / (prec + rec) : 0;
+      // Phạt nếu sai số nét quá nhiều
+      let strokeNote = '';
+      if (kvg && strokes.length !== kvg.paths.length) {
+        const diff = Math.abs(strokes.length - kvg.paths.length);
+        f1 *= Math.max(0.55, 1 - diff * 0.15);
+        strokeNote = `<br><small class="muted">⚠️ Chữ này có <b>${kvg.paths.length} nét</b>, bạn vừa vẽ ${strokes.length} nét.</small>`;
+      }
+      const pct = Math.min(100, Math.round(100 * f1));
       const cls = pct >= 75 ? 'good' : pct >= 50 ? 'mid' : 'low';
-      const msg = pct >= 75 ? 'Đẹp lắm! 🎉 Thử bấm "Ẩn mẫu" để tự viết lại.' : pct >= 50 ? 'Khá ổn — căn lại tỉ lệ nét một chút nhé.' : 'Chưa khớp mẫu lắm — thử tô chậm theo chữ mờ.';
-      $('#wfb').innerHTML = `<span class="score ${cls}" style="font-size:1.5rem">${pct}%</span> <span class="muted">${msg}</span>`;
+      const msg = pct >= 75 ? 'Đẹp và đúng nét! 🎉' : pct >= 50 ? 'Gần đúng — sửa lại tỉ lệ nét một chút.' : 'Chưa đúng chữ mẫu — bấm ▶ Xem nét rồi viết lại nhé.';
+      $('#wfb').innerHTML = `<span class="score ${cls}" style="font-size:1.5rem">${pct}%</span> <span class="muted">${msg}</span>${strokeNote}`;
       Store.log('write');
       Speech.speak(cur.k, JA, 0.85);
     };
@@ -744,7 +828,7 @@ route('ja/quiz', (v, p) => {
       const opts = shuffle([it, ...uniq]);
       const prompt = cfg.mode === 'k2r' ? `<div class="huge" style="margin:14px 0">${esc(it.k)}</div>`
         : cfg.mode === 'r2k' ? `<div class="huge" style="font-size:2.6rem;margin:14px 0">${esc(it.r)}</div>`
-        : `<div style="margin:22px 0"><button class="btn primary" data-say="${esc(it.k)}" data-lang="${JA}" data-rate="0.85">🔊 Nghe lại</button></div>`;
+          : `<div style="margin:22px 0"><button class="btn primary" data-say="${esc(it.k)}" data-lang="${JA}" data-rate="0.85">🔊 Nghe lại</button></div>`;
       v.innerHTML = `<div class="card center">
           <div class="row between"><span class="pill">${qi + 1}/${seq.length}</span><span class="pill">✓ ${ok}</span></div>
           ${prompt}${T ? '<div class="timer"><div id="tb"></div></div>' : ''}
@@ -862,14 +946,14 @@ route('ja/phrases', (v, p) => {
       <p class="muted" style="margin:.2rem 0 .6rem"><small>${d === 0 ? 'Kanji + Furigana + Romaji. Sau ~2 tuần hãy chuyển sang “Quen chữ” để không bị tật đọc kiểu Latin.' : d === 1 ? 'Chỉ Kanji + Furigana — đọc bằng mặt chữ Kana.' : 'Chỉ Kanji + Kana. Chạm vào chữ Kanji nào mới hiện cách đọc chữ đó.'}</small></p>
       ${chips(jaTopics(), topic, 'data-t')}
       <div class="jd-${d}">${list.map(x => {
-        const f = furi(x.f), k = 'ja:' + x.id;
-        return `<div class="card">
+      const f = furi(x.f), k = 'ja:' + x.id;
+      return `<div class="card">
           <div class="jp">${f.html}</div><div class="romaji">${esc(x.r)}</div>
           <div>🇻🇳 ${esc(x.vi)}</div>${x.n ? `<small class="muted">💡 ${esc(x.n)}</small>` : ''}
           <div class="row" style="margin-top:8px">${sayBtn(f.plain, JA, 1, '▶')}${sayBtn(f.plain, JA, 0.7, '🐢')}
             <button class="mic sm" data-mic="${esc(x.id)}" aria-label="Micro">🎙</button>${srsBtn(k)}</div>
           <div class="interim" id="i-${esc(x.id)}"></div><div id="r-${esc(x.id)}"></div></div>`;
-      }).join('') || '<div class="card">Chưa có câu nào.</div>'}</div>`;
+    }).join('') || '<div class="card">Chưa có câu nào.</div>'}</div>`;
     $$('[data-d]', v).forEach(b => b.onclick = () => { Store.set('jaDisplay', +b.dataset.d); draw(); });
     $$('[data-t]', v).forEach(b => b.onclick = () => { topic = b.dataset.t; draw(); });
     $$('[data-mic]', v).forEach(btn => {
@@ -1014,8 +1098,8 @@ route('ai', v => {
         <div class="row between"><b>${l.lang === 'ja' ? '🇯🇵' : '🇬🇧'} ${esc(l.title)}</b><button class="btn sm ghost" data-del="${l.id}">🗑</button></div>
         <small class="muted">${esc(l.topic)} · ${new Date(l.created).toLocaleDateString('vi-VN')}</small>
         <div class="row" style="margin-top:8px">${l.lang === 'en'
-          ? `<a class="btn sm" href="#/en/listen?cat=L:${l.id}">👂 Nghe (${(l.listen || []).length})</a><a class="btn sm" href="#/en/shadow?cat=L:${l.id}">🗣️ Shadow (${(l.shadow || []).length})</a><a class="btn sm" href="#/en/reflex?cat=L:${l.id}">⚡ Phản xạ (${(l.reflex || []).length})</a>`
-          : `<a class="btn sm" href="#/ja/phrases?t=L:${l.id}">💬 Mẫu câu (${(l.phrases || []).length})</a>`}
+        ? `<a class="btn sm" href="#/en/listen?cat=L:${l.id}">👂 Nghe (${(l.listen || []).length})</a><a class="btn sm" href="#/en/shadow?cat=L:${l.id}">🗣️ Shadow (${(l.shadow || []).length})</a><a class="btn sm" href="#/en/reflex?cat=L:${l.id}">⚡ Phản xạ (${(l.reflex || []).length})</a>`
+        : `<a class="btn sm" href="#/ja/phrases?t=L:${l.id}">💬 Mẫu câu (${(l.phrases || []).length})</a>`}
           ${l.roleplay ? `<button class="btn sm" data-rp="${l.id}" ${ready ? '' : 'disabled'}>🎭 Role-play</button>` : ''}</div></div>`).join('') || '<p class="muted">Chưa có bài nào.</p>'}`;
 
     $$('[data-l]', v).forEach(b => b.onclick = () => { lang = b.dataset.l; draw(); });
@@ -1222,7 +1306,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.6 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.7 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1312,13 +1396,13 @@ window.addEventListener('offline', updateNet);
       if (!refreshing) { refreshing = true; location.reload(); }
     });
     navigator.serviceWorker.register('sw.js').then(reg => {
-      reg.update().catch(() => {});
+      reg.update().catch(() => { });
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         nw && nw.addEventListener('statechange', () => {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('🔄 Đang cập nhật bản mới…', 3000);
         });
       });
-    }).catch(() => {});
+    }).catch(() => { });
   }
 })();
