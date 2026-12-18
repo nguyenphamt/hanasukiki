@@ -1561,7 +1561,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.12 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.13 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1606,10 +1606,10 @@ route('settings', v => {
   };
   $('#checkUpd').onclick = async () => {
     try {
-      toast('⏳ Đang kiểm tra bản mới…');
+      toast('⏳ Đang tải bản mới…');
       if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
-      if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); }
-      location.reload();
+      if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+      location.replace(location.pathname + '?v=' + Date.now() + '#/settings');
     } catch (e) { location.reload(); }
   };
   $('#showTip').onclick = () => { Store.set('hideTip', false); location.hash = '#/'; };
