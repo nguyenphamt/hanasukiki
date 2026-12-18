@@ -1021,7 +1021,7 @@ route('settings', v => {
   const voiceSel = (key, prefix) => {
     const vs = Speech.voicesFor(prefix);
     return `<select data-inp="${key}"><option value="">Tự động (khuyên dùng)</option>${vs.map(x => `<option value="${esc(x.voiceURI)}" ${s[key] === x.voiceURI ? 'selected' : ''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
-      ${vs.length ? '' : `<small class="tok-bad">Không tìm thấy giọng ${prefix === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'} trên máy — xem hướng dẫn ở Trang chủ.</small>`}`;
+      ${vs.length ? '' : `<small class="muted">⚠️ Chưa thấy danh sách giọng ${prefix === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'} — thử bấm nút ▶ bên dưới, nếu không có tiếng hãy cài giọng trong Cài đặt Android.</small>`}`;
   };
   v.innerHTML = `
     <div class="card"><h3>🎨 Giao diện</h3>${seg('theme', [['auto', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']])}</div>
