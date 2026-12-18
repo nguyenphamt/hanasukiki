@@ -1,0 +1,132 @@
+'use strict';
+/* =========================================================
+   sync.js — Lưu tiến độ cục bộ (localStorage) + Đồng bộ PC <-> Điện thoại
+   - Xuất/nhập file JSON (không kèm API key / token)
+   - Đồng bộ qua GitHub Gist bí mật (secret gist) bằng Personal Access Token (quyền "gist")
+   ========================================================= */
+const Store = (() => {
+  const KEY = 'nihon_app_v1';
+  const SECRET = ['geminiKey', 'groqKey', 'gistToken', 'gistId'];
+
+  const defaults = () => ({
+    version: 1,
+    settings: {
+      theme: 'auto', rate: 1, captureMode: 'both', jaDisplay: 0, quizTime: 3, reflexTime: 5,
+      voiceEn: '', voiceJa: '', enLang: 'en-US',
+      provider: 'gemini', geminiKey: '', geminiModel: 'gemini-2.5-flash',
+      groqKey: '', groqModel: 'llama-3.3-70b-versatile',
+      gistToken: '', gistId: '', hideTip: false
+    },
+    srs: {},
+    stats: { days: {}, kanaMiss: {} },
+    lessons: [],
+    updatedAt: 0
+  });
+
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  function merge(base, add) {
+    if (!isObj(add)) return base;
+    for (const k of Object.keys(add)) {
+      if (isObj(base[k]) && isObj(add[k])) merge(base[k], add[k]);
+      else base[k] = add[k];
+    }
+    return base;
+  }
+
+  let data;
+  function load() {
+    try { data = merge(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
+    catch (e) { data = defaults(); }
+  }
+  function save() {
+    data.updatedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { console.warn('save failed', e); }
+  }
+  load();
+
+  const dayKey = (d = new Date()) => {
+    const z = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+  };
+
+  return {
+    get data() { return data; },
+    get settings() { return data.settings; },
+    save,
+    set(k, v) { data.settings[k] = v; save(); },
+    dayKey,
+    log(kind, n = 1) {
+      const d = dayKey();
+      const day = data.stats.days[d] || (data.stats.days[d] = {});
+      day[kind] = (day[kind] || 0) + n;
+      save();
+    },
+    today() { return data.stats.days[dayKey()] || {}; },
+    streak() {
+      let s = 0; const d = new Date();
+      if (!data.stats.days[dayKey(d)]) d.setDate(d.getDate() - 1); // hôm nay chưa học vẫn giữ chuỗi hôm qua
+      while (data.stats.days[dayKey(d)]) { s++; d.setDate(d.getDate() - 1); }
+      return s;
+    },
+    exportObj() {
+      const c = JSON.parse(JSON.stringify(data));
+      SECRET.forEach(k => delete c.settings[k]);
+      return c;
+    },
+    importObj(obj) {
+      if (!obj || typeof obj !== 'object' || !obj.settings) throw new Error('File không đúng định dạng');
+      const keep = {}; SECRET.forEach(k => keep[k] = data.settings[k]);
+      data = merge(defaults(), obj);
+      Object.assign(data.settings, keep);
+      save();
+    },
+    reset() { const keep = {}; SECRET.forEach(k => keep[k] = data.settings[k]); data = defaults(); Object.assign(data.settings, keep); save(); }
+  };
+})();
+
+const Sync = (() => {
+  const FILE = 'nihon-progress.json';
+  const DESC = 'Nihon & English Coach - progress sync';
+  const API = 'https://api.github.com';
+
+  function headers() {
+    const t = Store.settings.gistToken;
+    if (!t) throw new Error('Chưa nhập GitHub token');
+    return { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  }
+  async function call(path, opt = {}) {
+    const res = await fetch(API + path, { ...opt, headers: headers() });
+    if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.text()).slice(0, 160)}`);
+    return res.json();
+  }
+  async function findGist() {
+    if (Store.settings.gistId) return Store.settings.gistId;
+    const list = await call('/gists?per_page=100');
+    const g = list.find(x => x.files && x.files[FILE]);
+    if (g) Store.set('gistId', g.id);
+    return g ? g.id : '';
+  }
+  return {
+    async push() {
+      const content = JSON.stringify(Store.exportObj());
+      const id = await findGist();
+      const body = JSON.stringify({ description: DESC, files: { [FILE]: { content } } });
+      if (id) { await call('/gists/' + id, { method: 'PATCH', body }); return id; }
+      const g = await call('/gists', { method: 'POST', body: JSON.stringify({ description: DESC, public: false, files: { [FILE]: { content } } }) });
+      Store.set('gistId', g.id);
+      return g.id;
+    },
+    async pull() {
+      const id = await findGist();
+      if (!id) throw new Error('Chưa có bản đồng bộ nào trên GitHub. Hãy bấm "Đẩy lên" ở máy kia trước.');
+      const g = await call('/gists/' + id);
+      const f = g.files[FILE];
+      if (!f) throw new Error('Gist không chứa ' + FILE);
+      let content = f.content;
+      if (f.truncated) content = await (await fetch(f.raw_url)).text();
+      const obj = JSON.parse(content);
+      Store.importObj(obj);
+      return obj.updatedAt;
+    }
+  };
+})();

@@ -1,0 +1,109 @@
+'use strict';
+/* =========================================================
+   ai-coach.js — Kết nối Google AI Studio (Gemini) / Groq Free API
+   API key chỉ lưu trong localStorage của máy bạn, không ghi vào mã nguồn.
+   ========================================================= */
+const AI = (() => {
+  const s = () => Store.settings;
+
+  function ready() { return s().provider === 'groq' ? !!s().groqKey : !!s().geminiKey; }
+  function providerName() { return s().provider === 'groq' ? 'Groq' : 'Gemini'; }
+
+  async function gemini(messages, system, json) {
+    const model = s().geminiModel || 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(s().geminiKey)}`;
+    const body = {
+      contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+      generationConfig: { temperature: 0.8, ...(json ? { responseMimeType: 'application/json' } : {}) }
+    };
+    if (system) body.systemInstruction = { parts: [{ text: system }] };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error('Gemini ' + res.status + ': ' + ((data.error && data.error.message) || 'lỗi không rõ'));
+    const c = data.candidates && data.candidates[0];
+    const text = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
+    if (!text) throw new Error('Gemini không trả về nội dung' + (c && c.finishReason ? ' (' + c.finishReason + ')' : ''));
+    return text;
+  }
+
+  async function groq(messages, system, json) {
+    const body = {
+      model: s().groqModel || 'llama-3.3-70b-versatile',
+      temperature: 0.8,
+      messages: [...(system ? [{ role: 'system', content: system }] : []), ...messages]
+    };
+    if (json) body.response_format = { type: 'json_object' };
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s().groqKey },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error('Groq ' + res.status + ': ' + ((data.error && data.error.message) || 'lỗi không rõ'));
+    return data.choices[0].message.content;
+  }
+
+  async function chat(messages, { system = '', json = false } = {}) {
+    if (!ready()) throw new Error('Chưa nhập API key. Vào Cài đặt → AI.');
+    return s().provider === 'groq' ? groq(messages, system, json) : gemini(messages, system, json);
+  }
+
+  function parseJSON(text) {
+    let t = String(text).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    try { return JSON.parse(t); } catch (_) {}
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+    throw new Error('AI trả về dữ liệu không đúng JSON');
+  }
+  async function chatJSON(messages, opt = {}) {
+    const text = await chat(messages, { ...opt, json: true });
+    return parseJSON(text);
+  }
+
+  /* ---------- Prompt ---------- */
+  function rolePlaySystem(lang, scenario) {
+    if (lang === 'ja') return `You are a kind Japanese person role-playing this situation: "${scenario}".
+The learner is Vietnamese, an absolute beginner in Japanese (target JLPT N5). Speak VERY simple, polite Japanese (です/ます), 1–2 short sentences per turn, N5 vocabulary only. Ask a simple question to keep the conversation going. The learner may answer in Japanese, romaji, English or Vietnamese — always reply in simple Japanese.
+Do NOT correct mistakes during the conversation.
+Respond ONLY with JSON: {"reply":"Japanese text with kanji","kana":"full reading in hiragana/katakana","romaji":"Hepburn romaji","vi":"Vietnamese translation","notes":"Giải thích rất ngắn bằng tiếng Việt về trợ từ (は, を, に, で, が...) và 1-2 từ mới trong câu"}`;
+    return `You are a friendly native English speaker role-playing this situation: "${scenario}".
+The learner is Vietnamese (around TOEIC 700). They understand grammar but struggle with real-life listening and speaking fluently. Speak naturally like a real person: contractions, common phrasal verbs, everyday idioms — but keep each turn short (1–3 sentences) and end with a question or prompt to keep them talking.
+Do NOT correct mistakes during the conversation.
+Respond ONLY with JSON: {"reply":"your English line","vi":"Vietnamese translation"}`;
+  }
+
+  function feedbackPrompt(lang, transcript) {
+    const target = lang === 'ja' ? 'Japanese (beginner N5)' : 'English (natural spoken)';
+    return `Below is a role-play conversation where "Learner" is practising ${target}.
+Review ONLY the Learner's lines. For each line that is unnatural, wrong or too literal (translated from Vietnamese), suggest a more natural version a native speaker would actually say. Skip lines that are already fine. Maximum 8 items.
+Respond ONLY with JSON:
+{"summary":"Nhận xét chung 2-3 câu bằng tiếng Việt (điểm tốt + điểm cần cải thiện)","items":[{"you":"câu gốc của Learner","better":"câu tự nhiên hơn","why":"giải thích ngắn bằng tiếng Việt"}],"phrases":["3-5 cụm từ hữu ích nên học thuộc cho tình huống này"]}
+
+Conversation:
+${transcript}`;
+  }
+
+  function lessonPrompt(lang, topic) {
+    if (lang === 'ja') return `Create a beginner (JLPT N5) Japanese survival lesson for a Vietnamese learner on the topic: "${topic}".
+Respond ONLY with JSON:
+{"title":"Tên bài ngắn bằng tiếng Việt",
+ "phrases":[{"f":"Japanese sentence where EVERY kanji word is written as {kanji|hiragana reading}, e.g. お{疲|つか}れ{様|さま}です","r":"Hepburn romaji","vi":"Vietnamese meaning","n":"short Vietnamese note on grammar/particles (optional)"}],
+ "roleplay":"one-sentence English description of a role-play scenario for practising this topic"}
+Give exactly 10 useful, natural, polite phrases that a real person would need in this situation.`;
+    return `Create a practical spoken-English lesson for a Vietnamese learner (TOEIC ~700) on the topic: "${topic}".
+Respond ONLY with JSON:
+{"title":"Tên bài ngắn bằng tiếng Việt",
+ "listen":[{"text":"natural sentence","blank":"an exact substring of text that contains connected speech","said":"how a native actually pronounces it (e.g. lemme, gonna, whaddaya, flap t)","anatomy":["Giải thích bằng tiếng Việt từng hiện tượng nối âm / nuốt âm"],"vi":"Vietnamese meaning"}],
+ "shadow":[{"text":"natural sentence to shadow","vi":"Vietnamese meaning"}],
+ "reflex":[{"vi":"Vietnamese idea the learner must say","formal":"polite / office English","casual":"casual everyday English"}],
+ "roleplay":"one-sentence English description of a role-play scenario"}
+Give 10 listen items, 6 shadow items and 8 reflex items. Use natural, high-frequency spoken English.`;
+  }
+
+  async function test() {
+    const t = await chat([{ role: 'user', content: 'Reply with exactly: OK' }]);
+    return t.trim().slice(0, 60);
+  }
+
+  return { ready, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, test };
+})();
