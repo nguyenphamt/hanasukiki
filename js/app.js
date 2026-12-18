@@ -238,6 +238,9 @@ route('', v => {
     <a class="card row between" href="#/review" style="color:inherit">
       <div><b>🧠 Ôn tập ngắt quãng</b><br><small class="muted">${due ? due + ' thẻ đến hạn' : 'Không có thẻ đến hạn'} · tổng ${SRS.count()} thẻ</small></div>
       <span class="btn sm ${due ? 'primary' : ''}">Ôn ngay</span></a>
+    <a class="card row between" href="#/listen-auto" style="color:inherit">
+      <div><b>🎧 Nghe thụ động (Anh & Nhật)</b><br><small class="muted">Tự đọc lần lượt · rảnh tay lúc đi đường</small></div>
+      <span class="btn sm">Mở</span></a>
     ${androidTip()}
     <h2>Tiếng Anh thực chiến</h2>
     <div class="grid2">
@@ -1059,6 +1062,124 @@ route('ja/phrases', (v, p) => {
 });
 
 /* =========================================================
+   NGHE THỤ ĐỘNG (AUTO-PLAY PLAYLIST — ANH & NHẬT)
+   ========================================================= */
+route('listen-auto', v => {
+  setTitle('🎧 Nghe thụ động', '#/');
+  const SOURCES = [
+    { id: 'enS', name: '🇬🇧 Anh · Shadowing' },
+    { id: 'enL', name: '🇬🇧 Anh · Nối âm' },
+    { id: 'enR', name: '🇬🇧 Anh · Phản xạ' },
+    { id: 'jaP', name: '🇯🇵 Nhật · Mẫu câu' },
+    { id: 'jaV', name: '🇯🇵 Nhật · Từ vựng N5' },
+    { id: 'srs', name: '🧠 Thẻ đang ôn (SRS)' }
+  ];
+  let src = 'enS', playing = false, idx = 0, list = [];
+  let readVi = true, slowFirst = true, pauseSec = 2, doShuffle = false;
+  let runId = 0, wakeLock = null;
+
+  function buildList() {
+    let raw = [];
+    if (src === 'enS') raw = enItems('shadow').map(x => ({ lang: EN(), text: x.text, vi: x.vi }));
+    else if (src === 'enL') raw = enItems('listen').map(x => ({ lang: EN(), text: x.text, vi: x.vi, sub: x.said }));
+    else if (src === 'enR') raw = enItems('reflex').map(x => ({ lang: EN(), text: x.casual, vi: x.vi, sub: x.formal }));
+    else if (src === 'jaP') raw = jaPhrases().map(x => { const f = furi(x.f); return { lang: JA, text: f.plain, html: f.html, sub: x.r, vi: x.vi }; });
+    else if (src === 'jaV') raw = D.vocab.words.map(x => { const f = furi(x.f); return { lang: JA, text: f.plain, html: f.html, sub: x.r, vi: x.vi }; });
+    else if (src === 'srs') {
+      raw = Object.keys(Store.data.srs).map(k => {
+        const type = k.split(':')[0], it = findItem(k); if (!it) return null;
+        if (type === 'enR') return { lang: EN(), text: it.casual, vi: it.vi };
+        if (type === 'enL' || type === 'enS') return { lang: EN(), text: it.text, vi: it.vi };
+        const f = furi(it.f); return { lang: JA, text: f.plain, html: f.html, sub: it.r, vi: it.vi };
+      }).filter(Boolean);
+    }
+    list = doShuffle ? shuffle(raw) : raw;
+    idx = 0;
+  }
+  buildList();
+
+  async function reqWake() {
+    try { if ('wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+  }
+  function relWake() {
+    if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+  }
+  function stopPlay() { playing = false; runId++; Speech.stopAll(); relWake(); }
+  onCleanup(stopPlay);
+
+  async function loop(myRun) {
+    await reqWake();
+    while (playing && myRun === runId && list.length) {
+      const it = list[idx % list.length];
+      updateCard(it);
+      if (readVi && it.vi) {
+        await Speech.speak(it.vi, 'vi-VN', 1.05);
+        if (!playing || myRun !== runId) break;
+        await sleep(350);
+      }
+      if (slowFirst) {
+        await Speech.speak(it.text, it.lang, 0.75);
+        if (!playing || myRun !== runId) break;
+        await sleep(500);
+      }
+      await Speech.speak(it.text, it.lang, 1);
+      if (!playing || myRun !== runId) break;
+      await sleep(pauseSec * 1000);
+      if (!playing || myRun !== runId) break;
+      idx = (idx + 1) % list.length;
+    }
+    if (myRun === runId) { relWake(); updateControls(); }
+  }
+
+  function updateCard(it) {
+    const box = $('#apCard'); if (!box) return;
+    if (!it) { box.innerHTML = '<div class="muted">Danh sách trống (hãy thêm thẻ vào Ôn tập hoặc chọn nguồn khác).</div>'; return; }
+    const isJa = it.lang === JA;
+    box.innerHTML = `<div class="row between" style="margin-bottom:8px"><span class="pill">${idx + 1}/${list.length}</span><span class="pill">${playing ? '🔊 Đang phát' : '⏸ Tạm dừng'}</span></div>
+      <div class="${isJa ? 'jp jd-' + (Store.settings.jaDisplay || 0) : 'en-text'}" style="margin:8px 0">${isJa && it.html ? it.html : esc(it.text)}</div>
+      ${it.sub ? `<div class="muted" style="font-size:.9rem">${esc(it.sub)}</div>` : ''}
+      <p class="vi" style="margin-top:8px">🇻🇳 ${esc(it.vi || '')}</p>`;
+  }
+  function updateControls() {
+    const pb = $('#apPlay');
+    if (pb) { pb.textContent = playing ? '⏸ Tạm dừng' : '▶ Bắt đầu nghe'; pb.classList.toggle('primary', !playing); pb.classList.toggle('bad', playing); }
+  }
+
+  function draw() {
+    v.innerHTML = `
+      ${chips(SOURCES, src, 'data-src')}
+      <div class="card center" id="apCard" style="min-height:170px"></div>
+      <div class="row" style="margin:10px 0">
+        <button class="btn" id="apPrev">‹ Trước</button>
+        <button class="btn ${playing ? 'bad' : 'primary'}" id="apPlay" style="flex:1">${playing ? '⏸ Tạm dừng' : '▶ Bắt đầu nghe'}</button>
+        <button class="btn" id="apNext">Sau ›</button>
+      </div>
+      <div class="card">
+        <h3>⚙️ Nhịp đọc</h3>
+        <div class="switch"><label for="apVi">Đọc nghĩa tiếng Việt trước</label><input type="checkbox" id="apVi" ${readVi ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
+        <div class="switch"><label for="apSlow">Đọc chậm (0.75x) rồi đọc thường (1.0x)</label><input type="checkbox" id="apSlow" ${slowFirst ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
+        <div class="switch"><label for="apShuf">Trộn ngẫu nhiên</label><input type="checkbox" id="apShuf" ${doShuffle ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary)"></div>
+        <label class="f">Nghỉ giữa các câu để nhẩm theo</label>
+        <div class="seg">${[1, 2, 4].map(s => `<button data-ps="${s}" class="${pauseSec === s ? 'on' : ''}">${s} giây</button>`).join('')}</div>
+        <p class="muted" style="margin-top:8px"><small>💡 Màn hình sẽ tự giữ sáng khi đang phát để Android không ngắt giọng đọc. Bạn có thể giảm độ sáng màn hình và cắm tai nghe.</small></p>
+      </div>`;
+    updateCard(list[idx]);
+    $$('[data-src]', v).forEach(b => b.onclick = () => { stopPlay(); src = b.dataset.src; buildList(); draw(); });
+    $('#apPlay').onclick = () => {
+      if (playing) { stopPlay(); updateCard(list[idx]); updateControls(); }
+      else { if (!list.length) return toast('Danh sách trống'); playing = true; runId++; updateControls(); loop(runId); }
+    };
+    $('#apPrev').onclick = () => { if (!list.length) return; const was = playing; stopPlay(); idx = (idx - 1 + list.length) % list.length; updateCard(list[idx]); if (was) { playing = true; runId++; updateControls(); loop(runId); } };
+    $('#apNext').onclick = () => { if (!list.length) return; const was = playing; stopPlay(); idx = (idx + 1) % list.length; updateCard(list[idx]); if (was) { playing = true; runId++; updateControls(); loop(runId); } };
+    $('#apVi').onchange = e => { readVi = e.target.checked; };
+    $('#apSlow').onchange = e => { slowFirst = e.target.checked; };
+    $('#apShuf').onchange = e => { const was = playing; stopPlay(); doShuffle = e.target.checked; buildList(); updateCard(list[idx]); if (was) { playing = true; runId++; updateControls(); loop(runId); } };
+    $$('[data-ps]', v).forEach(b => b.onclick = () => { pauseSec = +b.dataset.ps; $$('[data-ps]', v).forEach(x => x.classList.toggle('on', x === b)); });
+  }
+  draw();
+});
+
+/* =========================================================
    ÔN TẬP (SRS)
    ========================================================= */
 route('review', v => {
@@ -1393,7 +1514,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.8 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.9 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
