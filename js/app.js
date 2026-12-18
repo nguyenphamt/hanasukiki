@@ -1208,6 +1208,7 @@ route('settings', v => {
     <div class="card"><h3>🔄 Đồng bộ PC ↔ Điện thoại</h3>
       <p class="muted" style="margin-top:0"><small>Cách 1 — GitHub Gist bí mật (1 chạm): tạo token tại <a href="https://github.com/settings/tokens/new?scopes=gist&description=Nihon%20sync" target="_blank" rel="noopener">github.com/settings/tokens</a> (chỉ tick quyền <b>gist</b>), dán vào cả 2 máy.</small></p>
       <input type="password" data-inp="gistToken" value="${esc(s.gistToken)}" placeholder="ghp_... hoặc github_pat_..." autocomplete="off">
+      <div class="switch" style="margin-top:6px"><label for="autoSync"><b>Tự động đồng bộ</b><br><small class="muted">Mở app tự kéo (nếu cloud mới hơn), học xong tự đẩy sau 15 giây</small></label><input type="checkbox" id="autoSync" ${s.autoSync ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--primary)"></div>
       <div class="grid2" style="margin-top:8px"><button class="btn" id="push">⬆️ Đẩy lên</button><button class="btn" id="pull">⬇️ Kéo về</button></div>
       <small class="muted">${s.gistId ? 'Gist: ' + esc(s.gistId) : 'Chưa liên kết Gist'}</small>
       <hr>
@@ -1221,7 +1222,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.5 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.6 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1244,6 +1245,7 @@ route('settings', v => {
     catch (err) { toast('❌ ' + err.message, 6000); }
     b.disabled = false; b.textContent = '🔌 Kiểm tra kết nối';
   };
+  $('#autoSync').onchange = e => { Store.set('autoSync', e.target.checked); toast(e.target.checked ? '✅ Đã bật tự động đồng bộ' : 'Đã tắt tự động đồng bộ'); };
   $('#push').onclick = async () => {
     try { toast('⏳ Đang đẩy lên…'); await Sync.push(); toast('✅ Đã đẩy tiến độ lên GitHub Gist'); render(); }
     catch (e) { toast('❌ ' + e.message, 6000); }
@@ -1302,6 +1304,8 @@ window.addEventListener('offline', updateNet);
   }
   window.addEventListener('hashchange', render);
   render();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Sync.flush(); });
+  Sync.autoPull().then(updated => { if (updated) { applyTheme(); render(); toast('☁️ Đã tự đồng bộ tiến độ mới nhất'); } });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {

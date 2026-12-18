@@ -15,7 +15,7 @@ const Store = (() => {
       voiceEn: '', voiceJa: '', enLang: 'en-US',
       provider: 'gemini', geminiKey: '', geminiModel: 'gemini-3.5-flash-lite',
       groqKey: '', groqModel: 'llama-3.3-70b-versatile',
-      gistToken: '', gistId: '', hideTip: false
+      gistToken: '', gistId: '', autoSync: false, hideTip: false
     },
     srs: {},
     stats: { days: {}, kanaMiss: {} },
@@ -39,9 +39,10 @@ const Store = (() => {
     catch (e) { data = defaults(); }
     if (data.settings.geminiModel === 'gemini-2.5-flash') { data.settings.geminiModel = 'gemini-3.5-flash-lite'; save(); }
   }
-  function save() {
+  function save(silent) {
     data.updatedAt = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { console.warn('save failed', e); }
+    if (!silent && typeof Sync !== 'undefined' && Sync.onLocalChange) Sync.onLocalChange();
   }
   load();
 
@@ -128,6 +129,37 @@ const Sync = (() => {
       const obj = JSON.parse(content);
       Store.importObj(obj);
       return obj.updatedAt;
+    },
+    _t: null, _dirty: false,
+    onLocalChange() {
+      if (!Store.settings.autoSync || !Store.settings.gistToken || !navigator.onLine) return;
+      this._dirty = true;
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.flush(), 15000);
+    },
+    async flush() {
+      if (!this._dirty || !Store.settings.autoSync || !Store.settings.gistToken || !navigator.onLine) return;
+      this._dirty = false; clearTimeout(this._t);
+      try { await this.push(); } catch (_) { this._dirty = true; }
+    },
+    async autoPull() {
+      if (!Store.settings.autoSync || !Store.settings.gistToken || !navigator.onLine) return false;
+      try {
+        const id = await findGist();
+        if (!id) return false;
+        const g = await call('/gists/' + id);
+        const f = g.files[FILE]; if (!f) return false;
+        let content = f.content;
+        if (f.truncated) content = await (await fetch(f.raw_url)).text();
+        const obj = JSON.parse(content);
+        if ((obj.updatedAt || 0) > (Store.data.updatedAt || 0) + 2000) {
+          Store.importObj(obj);
+          Store.data.updatedAt = obj.updatedAt;
+          Store.save(true);
+          return true;
+        }
+      } catch (_) {}
+      return false;
     }
   };
 })();
