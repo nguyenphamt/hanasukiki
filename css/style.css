@@ -1,16 +1,16 @@
 /* ===== Mobile-first, nút to dễ bấm 1 tay ===== */
 :root {
-  --bg: #f5f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
-  --primary: #4f46e5; --primary-2: #7c3aed; --on-primary: #fff;
-  --ok: #16a34a; --bad: #dc2626; --warn: #d97706; --soft: #eef2ff;
+  --bg: #f6f8f7; --card: #ffffff; --text: #13201e; --muted: #5f6f6c; --line: #dfe7e5;
+  --primary: #0f766e; --primary-2: #0d9488; --on-primary: #fff;
+  --ok: #15803d; --bad: #dc2626; --warn: #d97706; --soft: #eaf5f3;
   --radius: 16px; --tabbar-h: 64px; --topbar-h: 52px;
-  --shadow: 0 2px 10px rgba(15, 23, 42, .06);
+  --shadow: 0 2px 10px rgba(15, 42, 38, .05);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0b1120; --card: #151d2e; --text: #e5e7eb; --muted: #94a3b8; --line: #263247;
-  --primary: #818cf8; --primary-2: #a78bfa; --on-primary: #0b1120;
-  --ok: #4ade80; --bad: #f87171; --warn: #fbbf24; --soft: #1e2640;
+  --bg: #0c1415; --card: #132022; --text: #e6efed; --muted: #8fa6a2; --line: #223538;
+  --primary: #2dd4bf; --primary-2: #14b8a6; --on-primary: #08201e;
+  --ok: #4ade80; --bad: #f87171; --warn: #fbbf24; --soft: #172b2d;
   --shadow: none; color-scheme: dark;
 }
 
@@ -47,10 +47,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: var(--card); border-top: 1px solid var(--line);
 }
-.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .7rem; color: var(--muted); }
-.tabbar a .ti { font-size: 1.35rem; line-height: 1; filter: grayscale(.6); }
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: .7rem; color: var(--muted); transition: color .15s; }
+.tabbar a .ti { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
+.tabbar a .ti svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar a.active { color: var(--primary); font-weight: 600; }
-.tabbar a.active .ti { filter: none; transform: scale(1.1); }
+.tabbar a.active .ti { transform: translateY(-1px); }
 
 /* ----- Cards & layout ----- */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 10px 0; box-shadow: var(--shadow); }
@@ -202,3 +203,8 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 /* ----- Handwriting pad ----- */
 .pad-wrap { position: relative; width: min(100%, 300px); aspect-ratio: 1 / 1; margin: 10px auto; border: 2px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; touch-action: none; }
 .pad-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+/* ----- Vocab EN/VI aligned columns ----- */
+.mean-grid { display: grid; grid-template-columns: minmax(112px, 44%) 1fr; gap: 6px 10px; align-items: baseline; margin-top: 4px; }
+.mean-col { display: flex; align-items: baseline; gap: 5px; min-width: 0; font-size: .92rem; line-height: 1.35; }
+.mean-col .pill { flex: none; font-size: .68rem; padding: 1px 6px; }

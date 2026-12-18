@@ -242,7 +242,7 @@ route('', v => {
       <div><b>🎧 Nghe thụ động (Anh & Nhật)</b><br><small class="muted">Tự đọc lần lượt · rảnh tay lúc đi đường</small></div>
       <span class="btn sm">Mở</span></a>
     ${androidTip()}
-    <h2>Tiếng Anh thực chiến</h2>
+    <h2>ENG thực chiến</h2>
     <div class="grid2">
       ${tile('#/en/listen', '👂', 'Giải mã nghe', 'Nghe nối âm, nuốt âm')}
       ${tile('#/en/shadow', '🗣️', 'Shadowing', 'Đọc đuổi & so giọng')}
@@ -419,7 +419,7 @@ route('en/reflex', (v, p) => {
     let main = '';
     if (state === 'idle') main = `<button class="btn primary block" id="go">▶ Bắt đầu ${Store.settings.reflexTime || 5} giây</button>
       <button class="btn ghost block" id="show" style="margin-top:6px">Xem đáp án luôn</button>`;
-    if (state === 'count') main = `<div class="countdown" id="cd">…</div><div class="interim" id="rint">🎙 Nói ngay bằng tiếng Anh!</div>
+    if (state === 'count') main = `<div class="countdown" id="cd">…</div><div class="interim" id="rint">🎙 Nói ngay bằng ENG!</div>
       <button class="btn block" id="done">Tôi nói xong ✓</button>`;
     if (state === 'reveal') {
       let heard = '';
@@ -444,7 +444,7 @@ route('en/reflex', (v, p) => {
     }
     body.innerHTML = `<div class="card center">
       <div class="row between"><span class="pill">Thẻ ${idx + 1}/${deck.length}</span><span class="pill">${it.cat === 'work' ? 'Công việc' : it.cat === 'life' ? 'Đời sống' : 'Bài AI'}</span></div>
-      <p class="muted" style="margin-bottom:0">Nói ý này bằng tiếng Anh:</p>
+      <p class="muted" style="margin-bottom:0">Nói ý này bằng ENG:</p>
       <div class="big" style="margin:8px 0 12px">🇻🇳 ${esc(it.vi)}</div>${main}</div>`;
     const go = $('#go'); if (go) go.onclick = startCount;
     const sh = $('#show'); if (sh) sh.onclick = () => { state = 'reveal'; said = null; draw(); };
@@ -1009,8 +1009,9 @@ route('ja/vocab', (v, p) => {
         <div class="jd-${d}">${list.map(x => {
         const f = furi(x.f), k = 'jv:' + x.id;
         return `<div class="card row between">
-            <div style="flex:1"><div class="jp" style="font-size:1.35rem;line-height:1.7">${f.html}</div>
-              <div class="romaji">${esc(x.r)}</div><div style="margin-top:2px">${meanHtml(x)}</div></div>
+            <div style="flex:1;min-width:0"><div class="jp" style="font-size:1.35rem;line-height:1.7">${f.html}</div>
+              <div class="romaji">${esc(x.r)}</div>
+              <div class="mean-grid"><span class="mean-col"><span class="pill">EN</span><span>${esc(x.en || '')}</span></span><span class="mean-col"><span class="pill">VI</span><span>${esc(x.vi)}</span></span></div></div>
             <div class="row">${sayBtn(f.plain, JA, 0.9, '🔊')}${srsBtn(k)}</div></div>`;
       }).join('') || '<div class="card">Không tìm thấy từ phù hợp.</div>'}</div>`;
       const vq = $('#vq');
@@ -1333,7 +1334,7 @@ route('ai', v => {
     const ready = AI.ready();
     v.innerHTML = `${ready ? `<div class="card soft">Đang dùng <b>${AI.providerName()}</b> (Free API). Nói chuyện 4–6 lượt rồi bấm <b>Kết thúc & nhận xét</b> để AI chỉ ra câu chưa tự nhiên.</div>` : aiKeyCard()}
       <h2>🎭 Role-play bằng giọng nói</h2>
-      <div class="seg"><button data-l="en" class="${lang === 'en' ? 'on' : ''}">🇬🇧 Tiếng Anh</button><button data-l="ja" class="${lang === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật (AI Senpai)</button></div>
+      <div class="seg"><button data-l="en" class="${lang === 'en' ? 'on' : ''}">🇬🇧 ENG</button><button data-l="ja" class="${lang === 'ja' ? 'on' : ''}">🇯🇵 Nihongo (AI Senpai)</button></div>
       <div class="stack" style="margin-top:10px">${SCENARIOS[lang].map((s, i) => `<button class="btn block" style="justify-content:flex-start" data-sc="${i}" ${ready ? '' : 'disabled'}>${esc(s.vi)}</button>`).join('')}</div>
       <label class="f">Hoặc tự nhập tình huống</label>
       <div class="row"><input type="text" id="custom" placeholder="VD: Phỏng vấn xin việc vị trí lập trình viên" style="flex:1"><button class="btn primary" id="goCustom" ${ready ? '' : 'disabled'}>Bắt đầu</button></div>
@@ -1341,7 +1342,7 @@ route('ai', v => {
       <h2>✨ Tạo bài học theo chủ đề</h2>
       <div class="card">
         <p class="muted" style="margin-top:0">Gõ chủ đề sắp gặp → AI sinh câu nối âm + câu shadowing + thẻ phản xạ (Anh) hoặc 10 mẫu câu (Nhật). Bài được <b>lưu vào máy</b>, lần sau học offline không tốn lượt AI.</p>
-        <div class="seg"><button data-gl="en" class="${glang === 'en' ? 'on' : ''}">🇬🇧 Tiếng Anh</button><button data-gl="ja" class="${glang === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật</button></div>
+        <div class="seg"><button data-gl="en" class="${glang === 'en' ? 'on' : ''}">🇬🇧 ENG</button><button data-gl="ja" class="${glang === 'ja' ? 'on' : ''}">🇯🇵 Nihongo</button></div>
         <input type="text" id="topic" style="margin-top:8px" placeholder="VD: Giải thích lỗi hệ thống cho khách hàng / Đi cắt tóc ở Nhật">
         <button class="btn primary block" id="gen" style="margin-top:8px" ${ready ? '' : 'disabled'}>✨ Tạo bài</button>
         <div id="genOut"></div>
@@ -1501,7 +1502,7 @@ route('settings', v => {
   const voiceSel = (key, prefix) => {
     const vs = Speech.voicesFor(prefix);
     return `<select data-inp="${key}"><option value="">Tự động (khuyên dùng)</option>${vs.map(x => `<option value="${esc(x.voiceURI)}" ${s[key] === x.voiceURI ? 'selected' : ''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
-      ${vs.length ? '' : `<small class="muted">⚠️ Chưa thấy danh sách giọng ${prefix === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'} — thử bấm nút ▶ bên dưới, nếu không có tiếng hãy cài giọng trong Cài đặt Android.</small>`}`;
+      ${vs.length ? '' : `<small class="muted">⚠️ Chưa thấy danh sách giọng ${prefix === 'ja' ? 'tiếng Nhật' : 'ENG'} — thử bấm nút ▶ bên dưới, nếu không có tiếng hãy cài giọng trong Cài đặt Android.</small>`}`;
   };
   v.innerHTML = `
     <div class="card"><h3>🎨 Giao diện</h3>${seg('theme', [['auto', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']])}</div>
@@ -1523,7 +1524,7 @@ route('settings', v => {
     </div>
 
     <div class="card"><h3>⏱ Luyện tập</h3>
-      <label class="f">Thời gian phản xạ (Tiếng Anh)</label>${seg('reflexTime', [[5, '5 giây'], [8, '8 giây'], [10, '10 giây']])}
+      <label class="f">Thời gian phản xạ (ENG)</label>${seg('reflexTime', [[5, '5 giây'], [8, '8 giây'], [10, '10 giây']])}
       <label class="f">Thời gian mỗi câu Quiz chữ Nhật</label>${seg('quizTime', [[0, 'Tắt'], [2, '2s'], [3, '3s'], [5, '5s']])}
     </div>
 
@@ -1560,7 +1561,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.11 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.12 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1623,7 +1624,7 @@ function applyTheme() {
   const t = Store.settings.theme;
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#151d2e' : '#4f46e5';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#132022' : '#0f766e';
 }
 function updateNet() { $('#netBadge').hidden = navigator.onLine; }
 
