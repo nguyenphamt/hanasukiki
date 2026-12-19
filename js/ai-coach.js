@@ -6,7 +6,7 @@
 const AI = (() => {
   const s = () => Store.settings;
 
-  function ready() { return s().provider === 'groq' ? !!s().groqKey : !!s().geminiKey; }
+  function readyChat() { return s().provider === 'groq' ? !!s().groqKey : !!s().geminiKey; }
   function providerName() { return s().provider === 'groq' ? 'Groq' : 'Gemini'; }
 
   async function gemini(messages, system, json) {
@@ -44,7 +44,7 @@ const AI = (() => {
   }
 
   async function chat(messages, { system = '', json = false } = {}) {
-    if (!ready()) throw new Error('Chưa nhập API key. Vào Cài đặt → AI.');
+    if (!readyChat()) throw new Error('Chưa nhập API key. Vào Cài đặt → AI.');
     return s().provider === 'groq' ? groq(messages, system, json) : gemini(messages, system, json);
   }
 
@@ -100,10 +100,50 @@ Respond ONLY with JSON:
 Give 10 listen items, 6 shadow items and 8 reflex items. Use natural, high-frequency spoken English.`;
   }
 
+  /* ---------- Nhận diện giọng nói online (khi máy không có dịch vụ Google) ---------- */
+  async function blobToB64(blob) {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function transcribe(blob, lang) {
+    const code = String(lang).slice(0, 2);
+    if (s().groqKey) {
+      const fd = new FormData();
+      fd.append('file', blob, 'speech.webm');
+      fd.append('model', 'whisper-large-v3-turbo');
+      fd.append('language', code);
+      fd.append('response_format', 'json');
+      const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + s().groqKey }, body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error('Groq ' + res.status + ': ' + ((data.error && data.error.message) || ''));
+      return data.text || '';
+    }
+    if (!s().geminiKey) throw new Error('Chưa có API key');
+    const model = s().geminiModel || 'gemini-3.5-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(s().geminiKey)}`;
+    const langName = code === 'ja' ? 'Japanese' : code === 'vi' ? 'Vietnamese' : 'English';
+    const body = {
+      contents: [{ role: 'user', parts: [
+        { inline_data: { mime_type: (blob.type || 'audio/webm').split(';')[0], data: await blobToB64(blob) } },
+        { text: `Transcribe this short ${langName} speech exactly as spoken. Output ONLY the transcript text, no quotes, no explanation. If there is no speech, output nothing.` }
+      ] }],
+      generationConfig: { temperature: 0 }
+    };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error('Gemini ' + res.status + ': ' + ((data.error && data.error.message) || ''));
+    const c = data.candidates && data.candidates[0];
+    return c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
+  }
+
   async function test() {
     const t = await chat([{ role: 'user', content: 'Reply with exactly: OK' }]);
     return t.trim().slice(0, 60);
   }
 
-  return { ready, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, test };
+  return { ready: readyChat, anyKey: () => !!(s().geminiKey || s().groqKey), transcribe, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, test };
 })();

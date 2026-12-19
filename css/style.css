@@ -201,8 +201,24 @@ input[type=range] { width: 100%; }
 details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 
 /* ----- Handwriting pad ----- */
-.pad-wrap { position: relative; width: min(100%, 300px); aspect-ratio: 1 / 1; margin: 10px auto; border: 2px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; touch-action: none; }
+.pad-wrap { position: relative; width: min(100%, 360px, calc(100vh - 390px)); width: min(100%, 360px, calc(100dvh - 390px)); min-width: 220px; aspect-ratio: 1 / 1; margin: 6px auto; border: 2px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; touch-action: none; }
 .pad-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.wr-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.wr-seg { flex: none; }
+.wr-seg button { min-height: 34px; padding: 0 14px; font-size: 1.05rem; }
+.wr-chips { flex: 1; padding: 0; }
+.wr-chips .chip { padding: 6px 12px; font-size: .85rem; }
+.wr-card { padding: 10px 10px 8px; margin: 0; }
+.wr-head { display: flex; align-items: center; gap: 6px; }
+.wr-nav { min-width: 44px; min-height: 40px; font-size: 1.5rem; padding: 0; line-height: 1; }
+.wr-mid { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.wr-mn { font-size: .8rem; margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.wr-mn.open { white-space: normal; }
+.wr-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.wr-tools .btn { flex-direction: column; gap: 0; min-height: 48px; padding: 2px 0; font-size: 1.05rem; line-height: 1.1; }
+.wr-tools .btn small { font-size: .66rem; font-weight: 600; }
+.wr-fb { min-height: 1.4em; margin-top: 6px; font-size: .9rem; }
+.wr-fb .score { font-size: 1.3rem !important; }
 
 /* ----- Vocab EN/VI aligned columns ----- */
 .mean-grid { display: grid; grid-template-columns: minmax(112px, 44%) 1fr; gap: 6px 10px; align-items: baseline; margin-top: 4px; }

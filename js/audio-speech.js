@@ -30,13 +30,68 @@ const Speech = (() => {
       || voices.find(v => normLang(v.lang).startsWith(l.slice(0, 2))) || null;
   }
 
+  let gen = 0;          // tăng mỗi lần dừng để huỷ chuỗi phát online đang chạy
+  let srBroken = false; // nhận diện trên máy đã lỗi (máy không có dịch vụ Google) → dùng online
   function stopAll() {
+    gen++;
     if (synth) synth.cancel();
     if (currentAudio) { try { currentAudio.pause(); } catch (_) {} currentAudio = null; }
   }
 
+  /* Có cần dùng giọng đọc online không? (máy không có giọng cho ngôn ngữ này) */
+  function needOnline(lang) {
+    const m = Store.settings.ttsMode || 'auto';
+    if (m === 'online') return true;
+    if (!synth) return true;
+    if (m === 'device') return false;
+    const p = normLang(lang).slice(0, 2);
+    if (!voices.length) return p !== 'en'; // chưa có danh sách giọng: chỉ tin tiếng Anh
+    return !voicesFor(p).length;
+  }
+  function chunkText(text, max = 180) {
+    const parts = String(text).split(/(?<=[。、！？.!?,;:])\s*/);
+    const out = []; let cur = '';
+    for (const p of parts) {
+      if ((cur + p).length > max && cur) { out.push(cur); cur = ''; }
+      cur += (cur && !/[\u3000-\u9fff]/.test(p[0] || '') ? ' ' : '') + p;
+      while (cur.length > max) { out.push(cur.slice(0, max)); cur = cur.slice(max); }
+    }
+    if (cur.trim()) out.push(cur);
+    return out;
+  }
+  /* Giọng đọc online (Google Translate TTS) — dùng cho máy không có giọng Nhật/Việt */
+  async function speakOnline(text, lang, rate) {
+    stopAll();
+    const my = gen;
+    const tl = normLang(lang).split('-')[0];
+    let ok = false;
+    for (const c of chunkText(text)) {
+      if (my !== gen) return true;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(c)}`;
+      const played = await new Promise(resolve => {
+        const a = new Audio(url);
+        currentAudio = a;
+        a.playbackRate = Math.max(0.5, Math.min(2, rate * (Store.settings.rate || 1)));
+        let done = false;
+        const fin = v => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
+        a.onended = () => fin(true);
+        a.onerror = () => fin(false);
+        const t = setTimeout(() => fin(true), 15000 + c.length * 300);
+        a.play().catch(() => fin(false));
+      });
+      if (!played && !ok) return false; // câu đầu đã lỗi (mất mạng) → để giọng máy đọc thay
+      ok = ok || played;
+    }
+    return true;
+  }
+
   async function speak(text, lang = 'en-US', rate = 1) {
-    if (!synth || !text) return;
+    if (!text) return;
+    if (needOnline(lang)) {
+      const ok = await speakOnline(text, lang, rate);
+      if (ok || !synth) return;
+    }
+    if (!synth) return;
     stopAll();
     await sleep(60); // Android: cancel() rồi speak() ngay hay bị nuốt câu
     return new Promise(resolve => {
@@ -82,8 +137,13 @@ const Speech = (() => {
   /* Bắt đầu một phiên thu: trả về controller { stop(): Promise<{text,url,errors}> } */
   async function capture({ lang = 'en-US', onInterim } = {}) {
     const mode = Store.settings.captureMode || 'both';
-    const useStt = mode !== 'rec' && !!SR;
-    const useRec = mode !== 'stt' && !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const sttMode = Store.settings.sttMode || 'auto';
+    const canRec = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const cloudOk = sttMode !== 'device' && typeof AI !== 'undefined' && AI.anyKey();
+    // Dùng nhận diện online khi: chọn "Online", hoặc máy không có/đã lỗi nhận diện của Google
+    const useCloud = cloudOk && canRec && (sttMode === 'cloud' || !SR || srBroken);
+    const useStt = !useCloud && mode !== 'rec' && !!SR;
+    const useRec = canRec && (mode !== 'stt' || useCloud || (cloudOk && sttMode === 'auto'));
     const st = { final: '', sess: '', interim: '', active: true, fatal: false, errors: [], chunks: [] };
     let stream = null, recorder = null, rec = null, endResolve;
     const ended = new Promise(r => endResolve = r);
@@ -118,7 +178,8 @@ const Speech = (() => {
       rec.onerror = e => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
         st.errors.push(SR_ERR[e.error] || ('Lỗi nhận diện: ' + e.error));
-        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) st.fatal = true;
+        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported', 'network'].includes(e.error)) st.fatal = true;
+        if (['service-not-allowed', 'network', 'language-not-supported'].includes(e.error)) { st.srFail = true; srBroken = true; }
       };
       rec.onend = () => {
         st.final += ' ' + (st.sess || st.interim);
@@ -139,9 +200,20 @@ const Speech = (() => {
           await new Promise(r => { recorder.onstop = r; try { recorder.stop(); } catch (_) { r(); } });
         }
         if (stream) stream.getTracks().forEach(t => t.stop());
-        let url = null;
-        if (st.chunks.length) url = URL.createObjectURL(new Blob(st.chunks, { type: (recorder && recorder.mimeType) || 'audio/webm' }));
-        return { text: st.final.replace(/\s+/g, ' ').trim(), url, errors: [...new Set(st.errors)], stt: useStt };
+        let url = null, blob = null;
+        if (st.chunks.length) { blob = new Blob(st.chunks, { type: (recorder && recorder.mimeType) || 'audio/webm' }); url = URL.createObjectURL(blob); }
+        let text = st.final.replace(/\s+/g, ' ').trim(), stt = useStt, errors = [...new Set(st.errors)];
+        // Nhận diện online bằng AI (Groq Whisper / Gemini) nếu máy không tự nhận diện được
+        if (blob && cloudOk && (useCloud || (!text && st.srFail))) {
+          try {
+            onInterim && onInterim('☁️ Đang nhận diện online…');
+            text = (await AI.transcribe(blob, lang)).trim();
+            stt = true; errors = [];
+          } catch (e) { errors.push('Nhận diện online lỗi: ' + e.message); }
+        } else if (!text && st.srFail && !cloudOk) {
+          errors.push('Máy này không có dịch vụ nhận diện giọng nói của Google. Vào Cài đặt → AI dán key (Groq/Gemini) để app nhận diện online.');
+        }
+        return { text, url, errors, stt };
       }
     };
   }
@@ -182,7 +254,9 @@ const Speech = (() => {
 
   return {
     speak, playUrl, compare, capture, stopAll, score, tokens,
-    get voices() { return voices; }, voicesFor, pickVoice, loadVoices,
+    get voices() { return voices; }, voicesFor, pickVoice, loadVoices, needOnline,
+    sttReady() { return (!!SR && !srBroken) || (typeof AI !== 'undefined' && AI.anyKey() && !!window.MediaRecorder && (Store.settings.sttMode || 'auto') !== 'device'); },
+    get srBroken() { return srBroken; },
     hasTTS: !!synth, hasSTT: !!SR, hasRec: !!window.MediaRecorder, IS_ANDROID
   };
 })();

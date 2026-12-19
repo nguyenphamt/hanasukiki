@@ -11,7 +11,7 @@ const Store = (() => {
   const defaults = () => ({
     version: 1,
     settings: {
-      theme: 'auto', rate: 1, captureMode: 'both', jaDisplay: 0, quizTime: 3, reflexTime: 5,
+      theme: 'auto', rate: 1, captureMode: 'both', sttMode: 'auto', ttsMode: 'auto', jaDisplay: 0, quizTime: 3, reflexTime: 5,
       voiceEn: '', voiceJa: '', enLang: 'en-US',
       provider: 'gemini', geminiKey: '', geminiModel: 'gemini-3.5-flash-lite',
       groqKey: '', groqModel: 'llama-3.3-70b-versatile',

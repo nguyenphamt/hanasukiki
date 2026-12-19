@@ -399,7 +399,7 @@ route('en/reflex', (v, p) => {
   async function startCount() {
     state = 'count'; said = null; draw();
     let left = Store.settings.reflexTime || 5;
-    if (Speech.hasSTT && Store.settings.captureMode !== 'rec') {
+    if (Speech.sttReady() && Store.settings.captureMode !== 'rec') {
       try { ctrl = await Speech.capture({ lang: EN(), onInterim: t => { const el = $('#rint'); if (el) el.textContent = t; } }); } catch (_) { ctrl = null; }
     }
     if (state !== 'count') return;
@@ -570,27 +570,38 @@ route('ja/write', (v, p) => {
     const cur = list[idx % list.length];
     const mn = g === 'basic' ? (D.kana.mn[sc][cur.k] || '') : '';
     v.innerHTML = `
-      <div class="seg" style="margin-bottom:8px"><button data-sc="h" class="${sc === 'h' ? 'on' : ''}">Hiragana あ</button><button data-sc="k" class="${sc === 'k' ? 'on' : ''}">Katakana ア</button></div>
-      ${chips(GROUPS, g, 'data-g')}
-      <div class="card center">
-        <div class="row between"><span class="pill">${idx + 1}/${list.length}</span><b class="romaji" style="font-size:1.3rem">${esc(cur.r)}</b><span class="pill" id="scnt">…</span>${sayBtn(cur.k, JA, 0.8, '🔊 Nghe')}</div>
-        ${mn ? `<p class="muted" style="margin:.3rem 0"><small>💡 ${esc(mn)}</small></p>` : ''}
-        <div class="pad-wrap"><canvas id="pad" width="300" height="300"></canvas></div>
-        <div class="row" style="justify-content:center">
-          <button class="btn sm" id="anim" disabled>▶ Xem nét</button>
-          <button class="btn sm" id="undo">↩ Hoàn tác</button>
-          <button class="btn sm" id="clr">🗑 Xóa</button>
-          <button class="btn sm ${showGuide ? 'on' : ''}" id="guide">👁 ${showGuide ? 'Ẩn mẫu' : 'Hiện mẫu'}</button>
-          <button class="btn sm primary" id="chk">✓ Chấm thử</button>
-        </div>
-        <div id="wfb" style="min-height:1.6em;margin-top:8px"></div>
+      <div class="wr-top">
+        <div class="seg wr-seg"><button data-sc="h" class="${sc === 'h' ? 'on' : ''}">あ</button><button data-sc="k" class="${sc === 'k' ? 'on' : ''}">ア</button></div>
+        <div class="chips wr-chips">${GROUPS.map(c => `<button class="chip ${c.id === g ? 'on' : ''}" data-g="${c.id}">${c.name}</button>`).join('')}</div>
       </div>
-      <div class="row"><button class="btn" id="prev">‹ Trước</button><span class="spacer"></span><button class="btn primary" id="next">Chữ sau ›</button></div>`;
+      <div class="card center wr-card">
+        <div class="wr-head">
+          <button class="btn sm wr-nav" id="prev" aria-label="Chữ trước">‹</button>
+          <div class="wr-mid">
+            <span class="pill">${idx + 1}/${list.length}</span>
+            <b class="romaji" style="font-size:1.25rem">${esc(cur.r)}</b>
+            <span class="pill" id="scnt">…</span>
+            <button class="btn sm" data-say="${esc(cur.k)}" data-lang="${JA}" data-rate="0.8" aria-label="Nghe">🔊</button>
+          </div>
+          <button class="btn sm primary wr-nav" id="next" aria-label="Chữ sau">›</button>
+        </div>
+        ${mn ? `<div class="wr-mn muted" id="wrMn">💡 ${esc(mn)}</div>` : ''}
+        <div class="pad-wrap"><canvas id="pad" width="300" height="300"></canvas></div>
+        <div class="wr-tools">
+          <button class="btn sm" id="anim" disabled><span>▶</span><small>Xem nét</small></button>
+          <button class="btn sm" id="undo"><span>↩</span><small>Hoàn tác</small></button>
+          <button class="btn sm" id="clr"><span>🗑</span><small>Xóa</small></button>
+          <button class="btn sm ${showGuide ? 'on' : ''}" id="guide"><span>👁</span><small>${showGuide ? 'Ẩn mẫu' : 'Hiện mẫu'}</small></button>
+          <button class="btn sm primary" id="chk"><span>✓</span><small>Chấm</small></button>
+        </div>
+        <div id="wfb" class="wr-fb"></div>
+      </div>`;
 
     $$('[data-sc]', v).forEach(b => b.onclick = () => { sc = b.dataset.sc; idx = 0; draw(); });
     $$('[data-g]', v).forEach(b => b.onclick = () => { g = b.dataset.g; idx = 0; draw(); });
     $('#prev').onclick = () => { idx = (idx - 1 + list.length) % list.length; draw(); };
     $('#next').onclick = () => { idx = (idx + 1) % list.length; draw(); };
+    const wm = $('#wrMn'); if (wm) wm.onclick = () => wm.classList.toggle('open');
 
     const canvas = $('#pad');
     const ctx = canvas.getContext('2d');
@@ -680,7 +691,7 @@ route('ja/write', (v, p) => {
 
     $('#anim').onclick = () => {
       if (!kvg) return;
-      showGuide = true; $('#guide').classList.add('on'); $('#guide').textContent = '👁 Ẩn mẫu';
+      showGuide = true; $('#guide').classList.add('on'); $('#guide').innerHTML = '<span>👁</span><small>Ẩn mẫu</small>';
       clearInterval(animTimer); animIdx = 0; renderPad();
       animTimer = setInterval(() => {
         animIdx++;
@@ -690,7 +701,7 @@ route('ja/write', (v, p) => {
     };
     $('#undo').onclick = () => { strokes.pop(); renderPad(); $('#wfb').innerHTML = ''; };
     $('#clr').onclick = () => { strokes = []; renderPad(); $('#wfb').innerHTML = ''; };
-    $('#guide').onclick = () => { showGuide = !showGuide; $('#guide').classList.toggle('on', showGuide); $('#guide').textContent = showGuide ? '👁 Ẩn mẫu' : '👁 Hiện mẫu'; renderPad(); };
+    $('#guide').onclick = () => { showGuide = !showGuide; $('#guide').classList.toggle('on', showGuide); $('#guide').innerHTML = `<span>👁</span><small>${showGuide ? 'Ẩn mẫu' : 'Hiện mẫu'}</small>`; renderPad(); };
     $('#chk').onclick = () => {
       if (!strokes.length) { toast('Hãy viết chữ lên khung trước'); return; }
       const off = (drawFn) => {
@@ -975,7 +986,7 @@ route('ja/vocab', (v, p) => {
           <div class="seg" style="flex:1"><button data-dir="ja2vi" class="${dir === 'ja2vi' ? 'on' : ''}">🇯🇵 → 🇻🇳</button><button data-dir="vi2ja" class="${dir === 'vi2ja' ? 'on' : ''}">🇻🇳 → 🇯🇵</button></div>
           <div class="seg" style="flex:1">${MODES.map((m, i) => `<button data-d="${i}" class="${d === i ? 'on' : ''}">${m}</button>`).join('')}</div>
         </div>
-        <div class="card center" id="fcard" style="min-height:220px;display:flex;flex-direction:column;justify-content:center">
+        <div class="card center" id="fcard" style="min-height:220px;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
           <div class="row between" style="margin-bottom:8px"><span class="pill">Thẻ ${idx + 1}/${deck.length}</span>${srsBtn(k)}</div>
           ${front}
           ${flipped ? `<div style="margin-top:12px">${back}</div>
@@ -985,12 +996,16 @@ route('ja/vocab', (v, p) => {
               <button class="btn" data-q="1">Khó · ${SRS.label(k, 1)}</button>
               <button class="btn primary" data-q="2">Được · ${SRS.label(k, 2)}</button>
               <button class="btn ok" data-q="3">Dễ · ${SRS.label(k, 3)}</button>
-            </div>` : '<button class="btn primary block" id="flip" style="margin-top:16px">🔄 Lật thẻ xem đáp án</button>'}
+            </div>` : '<p class="muted" style="margin:16px 0 0"><small>👆 Chạm vào thẻ để lật xem đáp án</small></p>'}
         </div>
         <div class="row"><button class="btn" id="prev">‹ Trước</button><button class="btn ghost" id="shuf">🔀 Trộn</button><span class="spacer"></span><button class="btn" id="next">Bỏ qua ›</button></div>`;
 
       if (dir === 'ja2vi' && !flipped) Speech.speak(f.plain, JA, 0.9);
-      const fl = $('#flip'); if (fl) fl.onclick = () => { flipped = true; draw(); if (dir === 'vi2ja') Speech.speak(f.plain, JA, 0.9); };
+      $('#fcard').onclick = e => {
+        if (e.target.closest('button, a, rt')) return;
+        flipped = !flipped; draw();
+        if (flipped && dir === 'vi2ja') Speech.speak(f.plain, JA, 0.9);
+      };
       $('#prev').onclick = () => { idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); };
       $('#next').onclick = () => { idx = (idx + 1) % deck.length; flipped = false; draw(); };
       $('#shuf').onclick = () => { buildDeck(); draw(); };
@@ -1508,6 +1523,9 @@ route('settings', v => {
     <div class="card"><h3>🎨 Giao diện</h3>${seg('theme', [['auto', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']])}</div>
 
     <div class="card"><h3>🔊 Giọng đọc</h3>
+      <div class="card soft" style="margin-top:0" id="diag"></div>
+      <label class="f">Nguồn giọng đọc</label>${seg('ttsMode', [['auto', 'Tự động'], ['device', 'Giọng máy'], ['online', 'Giọng online']])}
+      <p class="muted"><small><b>Tự động</b>: máy có giọng ngôn ngữ đó thì dùng giọng máy (chạy offline), không có (vd tiếng Nhật trên máy Honor/Huawei) thì tự chuyển sang giọng online (cần mạng).</small></p>
       <label class="f">Tốc độ chung: <span id="rateV">${s.rate}x</span></label>
       <input type="range" min="0.6" max="1.3" step="0.05" value="${s.rate}" id="rate">
       <label class="f">Giọng tiếng Anh</label>${seg('enLang', [['en-US', '🇺🇸 Mỹ'], ['en-GB', '🇬🇧 Anh'], ['en-AU', '🇦🇺 Úc']])}
@@ -1517,7 +1535,10 @@ route('settings', v => {
       <div class="row" style="margin-top:6px">${sayBtn('お疲れ様です。よろしくお願いします。', JA, 1, '▶ Thử giọng Nhật')}</div>
     </div>
 
-    <div class="card"><h3>🎙 Micro</h3>
+    <div class="card"><h3>🎙 Micro & Nhận diện giọng nói</h3>
+      <label class="f">Cách nhận diện</label>${seg('sttMode', [['auto', 'Tự động'], ['device', 'Trên máy'], ['cloud', 'Online (AI)']])}
+      <p class="muted"><small><b>Tự động</b>: dùng dịch vụ Google của Chrome; nếu máy không có (Honor/Huawei bản Trung Quốc) thì tự gửi đoạn ghi âm lên AI để nhận diện. Nên dùng key <b>Groq</b> (Whisper, nhanh & chuẩn) — không có thì dùng Gemini.</small></p>
+      <label class="f">Thu âm</label>
       ${seg('captureMode', [['both', 'Bắt chữ + Ghi âm'], ['stt', 'Chỉ bắt chữ'], ['rec', 'Chỉ ghi âm']])}
       <p class="muted"><small>Mặc định vừa bắt chữ (chấm %) vừa ghi âm (để so giọng). Nếu máy Android báo lỗi micro hoặc không ra chữ, chọn “Chỉ bắt chữ”.</small></p>
       ${micBlock('tmic', 'Thử: giữ nút và nói “Hello, how are you?”')}<div id="tres"></div>
@@ -1561,7 +1582,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.13 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.16 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1574,6 +1595,15 @@ route('settings', v => {
     if (key === 'enLang') render();
   });
   $$('[data-inp]', v).forEach(i => i.addEventListener('change', () => Store.set(i.dataset.inp, i.value.trim())));
+  const drawDiag = () => {
+    const el = $('#diag'); if (!el) return;
+    const en = Speech.voicesFor('en').length, ja = Speech.voicesFor('ja').length;
+    const yes = '<b class="tok-ok">có</b>', no = '<b class="tok-bad">không</b>';
+    el.innerHTML = `<small><b>Kiểm tra máy này:</b><br>
+      • Giọng máy tiếng Anh: ${en ? yes + ' (' + en + ')' : no} · tiếng Nhật: ${ja ? yes + ' (' + ja + ')' : no + ' → dùng giọng online'}<br>
+      • Nhận diện giọng nói của Chrome: ${Speech.hasSTT && !Speech.srBroken ? yes : no + (AI.anyKey() ? ' → dùng AI online' : ' → <b>cần dán API key ở mục AI</b>')}</small>`;
+  };
+  drawDiag(); setTimeout(drawDiag, 1200);
   $('#rate').oninput = e => { $('#rateV').textContent = e.target.value + 'x'; };
   $('#rate').onchange = e => Store.set('rate', +e.target.value);
   bindMic($('#tmic'), { lang: () => EN(), interimEl: $('#tmic-i'), onResult: res => { $('#tres').innerHTML = resultHtml(res, 'Hello, how are you?', EN(), 'Hello, how are you?').html; } });
