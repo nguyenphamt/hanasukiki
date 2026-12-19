@@ -1086,8 +1086,33 @@ route('ja/phrases', (v, p) => {
 });
 
 /* =========================================================
-   SỔ TAY TỪ VỰNG CỦA TÔI (ANH & NHẬT — DÁN NHIỀU DÒNG + FLASHCARD)
+   SỔ TAY TỪ VỰNG CỦA TÔI (ANH & NHẬT — DÁN NHIỀU DÒNG + US IPA + FLASHCARD)
    ========================================================= */
+async function fetchUsIpa(rawWord) {
+  // Lấy từ chính (bỏ "to ", lấy vế trước "/" nếu có nhiều từ)
+  const w = String(rawWord).split('/')[0].replace(/^to\s+/i, '').trim().toLowerCase();
+  if (!w || /\s/.test(w)) return '';
+  try {
+    const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
+    if (!res.ok) return '';
+    const arr = await res.json();
+    const entry = arr && arr[0]; if (!entry) return '';
+    const phs = entry.phonetics || [];
+    // Ưu tiên phiên âm có audio -us.mp3, sau đó tới phonetic bất kỳ có text
+    const us = phs.find(p => p.text && /-us\.mp3/i.test(p.audio || '')) || phs.find(p => p.text);
+    return (us && us.text) || entry.phonetic || '';
+  } catch (_) { return ''; }
+}
+async function fillMissingIpa(items, onDone) {
+  let changed = false;
+  for (const it of items) {
+    if (it.lang !== 'en' || it.ipa) continue;
+    const ipa = await fetchUsIpa(it.word);
+    if (ipa) { it.ipa = ipa; changed = true; }
+  }
+  if (changed) { Store.save(); onDone && onDone(); }
+}
+
 route('my-vocab', (v, p) => {
   setTitle('📓 Sổ tay từ của tôi', '#/');
   let mode = p.m || ((Store.data.myVocab || []).length ? 'list' : 'add');
@@ -1126,19 +1151,23 @@ route('my-vocab', (v, p) => {
         const lines = $('#mvBulk').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         if (!lines.length) return toast('Hãy dán ít nhất 1 dòng từ vựng');
         const tag = $('#mvTag').value.trim();
-        let added = 0;
+        let added = 0; const newly = [];
         const now = Date.now();
         for (let i = 0; i < lines.length; i++) {
           const m = lines[i].match(/^(.+?)\s*(?::|：| - | = |\t)\s*(.+)$/);
           if (!m) continue;
-          const word = m[1].trim(), vi = m[2].trim();
+          let word = m[1].trim(), ipa = '';
+          const im = word.match(/^(.*?)\s*(\/[^/]+\/)$/);
+          if (im) { word = im[1].trim(); ipa = im[2].trim(); }
+          const vi = m[2].trim();
           if (!word || !vi) continue;
-          words.unshift({ id: 'm' + (now + i).toString(36), lang: addLang, word, vi, tag });
-          added++;
+          const item = { id: 'm' + (now + i).toString(36), lang: addLang, word, ipa, vi, tag };
+          words.unshift(item); newly.push(item); added++;
         }
         if (!added) return toast('Không tách được dòng nào — dùng dạng "từ: nghĩa" nhé');
-        Store.save(); toast(`✅ Đã thêm ${added} từ vào Sổ tay`);
+        Store.save(); toast(`✅ Đã thêm ${added} từ${addLang === 'en' ? ' (đang tự tra IPA US…)' : ''}`);
         mode = 'list'; buildDeck(); draw();
+        if (addLang === 'en') fillMissingIpa(newly, () => { if (parseHash().path === 'my-vocab') draw(); });
       };
     } else if (mode === 'card') {
       if (!deck.length) {
@@ -1146,12 +1175,14 @@ route('my-vocab', (v, p) => {
       } else {
         const it = deck[idx % deck.length], L = it.lang === 'ja' ? JA : EN(), k = 'mv:' + it.id;
         const front = dir === 'src2vi'
-          ? `<div class="${it.lang === 'ja' ? 'jp' : 'big'}" style="font-size:1.7rem;margin:10px 0">${esc(it.word)}</div>
+          ? `<div class="${it.lang === 'ja' ? 'jp' : 'big'}" style="font-size:1.7rem;margin:8px 0 2px">${esc(it.word)}</div>
+             ${it.ipa ? `<div class="romaji" style="margin-bottom:8px">${esc(it.ipa)}</div>` : ''}
              <div class="row" style="justify-content:center">${sayBtn(it.word, L, 1, '🔊 Nghe')}${sayBtn(it.word, L, 0.75, '🐢 Chậm')}</div>`
           : `<p class="muted" style="margin-bottom:4px">Nói bằng ${it.lang === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'}:</p><div class="big" style="font-size:1.4rem;margin:12px 0">🇻🇳 ${esc(it.vi)}</div>`;
         const back = dir === 'src2vi'
           ? `<div class="card soft"><div class="big" style="font-size:1.2rem">🇻🇳 ${esc(it.vi)}</div></div>`
           : `<div class="card soft"><div class="${it.lang === 'ja' ? 'jp' : 'big'}" style="font-size:1.5rem">${esc(it.word)}</div>
+             ${it.ipa ? `<div class="romaji">${esc(it.ipa)}</div>` : ''}
              <div class="row" style="justify-content:center;margin-top:6px">${sayBtn(it.word, L, 1, '🔊 Nghe')}${sayBtn(it.word, L, 0.75, '🐢 Chậm')}</div></div>`;
         v.innerHTML = `${tabs}
           <div class="row between" style="margin-bottom:6px">
@@ -1194,6 +1225,7 @@ route('my-vocab', (v, p) => {
             <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
               <div style="flex:1;min-width:0">
                 <div class="${x.lang === 'ja' ? 'jp' : 'en-text'}" style="font-size:1.15rem">${esc(x.word)}</div>
+                ${x.ipa ? `<div class="romaji" style="font-size:.9rem">${esc(x.ipa)}</div>` : ''}
                 ${x.tag ? `<span class="pill" style="margin-top:2px">${esc(x.tag)}</span>` : ''}
               </div>
               <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(x.word, L, 1, '🔊')}${srsBtn(k)}<button class="btn sm ghost" data-del="${x.id}" aria-label="Xóa">🗑</button></div>
@@ -1412,7 +1444,7 @@ route('review', v => {
     } else if (type === 'mv') {
       lang = it.lang === 'ja' ? JA : L;
       front = `<p class="muted">Nói bằng ${it.lang === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'}:</p><div class="big">🇻🇳 ${esc(it.vi)}</div>`;
-      back = `<div class="card soft"><div class="${it.lang === 'ja' ? 'jp' : 'en-text'}">${esc(it.word)}</div>${sayBtn(it.word, lang)}${sayBtn(it.word, lang, 0.75, '🐢')}</div>`;
+      back = `<div class="card soft"><div class="${it.lang === 'ja' ? 'jp' : 'en-text'}">${esc(it.word)}</div>${it.ipa ? `<div class="romaji">${esc(it.ipa)}</div>` : ''}${sayBtn(it.word, lang)}${sayBtn(it.word, lang, 0.75, '🐢')}</div>`;
       refs = [it.word];
     } else {
       const f = furi(it.f); lang = JA;
@@ -1724,7 +1756,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.18 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.19 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
