@@ -1023,11 +1023,13 @@ route('ja/vocab', (v, p) => {
         <input type="search" id="vq" value="${esc(query)}" placeholder="Tìm từ (EN, VI, romaji, chữ Nhật)…" style="margin-bottom:8px">
         <div class="jd-${d}">${list.map(x => {
         const f = furi(x.f), k = 'jv:' + x.id;
-        return `<div class="card row between">
-            <div style="flex:1;min-width:0"><div class="jp" style="font-size:1.35rem;line-height:1.7">${f.html}</div>
-              <div class="romaji">${esc(x.r)}</div>
-              <div class="mean-grid"><span class="mean-col"><span class="pill">EN</span><span>${esc(x.en || '')}</span></span><span class="mean-col"><span class="pill">VI</span><span>${esc(x.vi)}</span></span></div></div>
-            <div class="row">${sayBtn(f.plain, JA, 0.9, '🔊')}${srsBtn(k)}</div></div>`;
+        return `<div class="card">
+            <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
+              <div style="flex:1;min-width:0"><div class="jp" style="font-size:1.35rem;line-height:1.6">${f.html}</div><div class="romaji">${esc(x.r)}</div></div>
+              <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(f.plain, JA, 0.9, '🔊')}${srsBtn(k)}</div>
+            </div>
+            <div class="mean-grid"><span class="mean-col"><span class="pill">EN</span><span>${esc(x.en || '')}</span></span><span class="mean-col"><span class="pill">VI</span><span>${esc(x.vi)}</span></span></div>
+          </div>`;
       }).join('') || '<div class="card">Không tìm thấy từ phù hợp.</div>'}</div>`;
       const vq = $('#vq');
       if (vq) { vq.oninput = e => { query = e.target.value; draw(); }; vq.focus(); vq.setSelectionRange(query.length, query.length); }
@@ -1582,7 +1584,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.16 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.17 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {

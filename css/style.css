@@ -221,6 +221,6 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .wr-fb .score { font-size: 1.3rem !important; }
 
 /* ----- Vocab EN/VI aligned columns ----- */
-.mean-grid { display: grid; grid-template-columns: minmax(112px, 44%) 1fr; gap: 6px 10px; align-items: baseline; margin-top: 4px; }
-.mean-col { display: flex; align-items: baseline; gap: 5px; min-width: 0; font-size: .92rem; line-height: 1.35; }
+.mean-grid { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 54%); gap: 6px 12px; align-items: baseline; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.mean-col { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: .92rem; line-height: 1.4; }
 .mean-col .pill { flex: none; font-size: .68rem; padding: 1px 6px; }
