@@ -20,6 +20,7 @@ const Store = (() => {
     srs: {},
     stats: { days: {}, kanaMiss: {} },
     lessons: [],
+    myVocab: [],
     updatedAt: 0
   });
 

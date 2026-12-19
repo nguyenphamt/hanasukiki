@@ -73,6 +73,7 @@ function findItem(key) {
   if (type === 'enR') return enItems('reflex').find(x => x.id === id);
   if (type === 'ja') return jaPhrases().find(x => x.id === id);
   if (type === 'jv') return (D.vocab && D.vocab.words || []).find(x => x.id === id);
+  if (type === 'mv') return (Store.data.myVocab || []).find(x => x.id === id);
   return null;
 }
 
@@ -241,6 +242,9 @@ route('', v => {
     <a class="card row between" href="#/listen-auto" style="color:inherit">
       <div><b>🎧 Nghe thụ động (Anh & Nhật)</b><br><small class="muted">Tự đọc lần lượt · rảnh tay lúc đi đường</small></div>
       <span class="btn sm">Mở</span></a>
+    <a class="card row between" href="#/my-vocab" style="color:inherit">
+      <div><b>📓 Sổ tay từ của tôi</b><br><small class="muted">${(Store.data.myVocab || []).length} từ đã lưu · dán danh sách học Flashcard</small></div>
+      <span class="btn sm">Mở</span></a>
     ${androidTip()}
     <h2>ENG thực chiến</h2>
     <div class="grid2">
@@ -273,7 +277,8 @@ route('en', v => {
       ${tile('#/en/listen', '👂', '1. Giải mã nghe thực tế', 'Nghe mù 1.0x → nghe chậm & điền cụm khuyết → xem “giải phẫu nối âm”.')}
       ${tile('#/en/shadow', '🗣️', '2. Luyện trôi chảy (Shadowing)', 'Nghe mẫu → giữ mic đọc theo, máy chấm % khớp từ → tự phát Mẫu → Giọng bạn để so nhịp.')}
       ${tile('#/en/reflex', '⚡', '3. Phản xạ 5 giây', 'Thấy ý tiếng Việt → 5 giây nói ra miệng → so với đáp án Công sở / Thân mật.')}
-      ${tile('#/ai', '🤖', '4. AI đối đáp', 'Họp, nhờ đồng nghiệp, mua đồ, tán gẫu… (cần Free API key).')}
+      ${tile('#/my-vocab', '📓', '4. Sổ tay từ của tôi', 'Tự dán danh sách từ mới (từ: nghĩa) để học Flashcard & ôn tập SRS.')}
+      ${tile('#/ai', '🤖', '5. AI đối đáp', 'Họp, nhờ đồng nghiệp, mua đồ, tán gẫu… (cần Free API key).')}
     </div>
     ${ls.length ? `<h2>📘 Bài học do AI tạo</h2>${ls.map(l => `<div class="card"><b>${esc(l.title)}</b><div class="row" style="margin-top:8px">
       ${(l.listen || []).length ? `<a class="btn sm" href="#/en/listen?cat=L:${l.id}">👂 Nghe</a>` : ''}
@@ -1081,6 +1086,136 @@ route('ja/phrases', (v, p) => {
 });
 
 /* =========================================================
+   SỔ TAY TỪ VỰNG CỦA TÔI (ANH & NHẬT — DÁN NHIỀU DÒNG + FLASHCARD)
+   ========================================================= */
+route('my-vocab', (v, p) => {
+  setTitle('📓 Sổ tay từ của tôi', '#/');
+  let mode = p.m || ((Store.data.myVocab || []).length ? 'list' : 'add');
+  let filter = 'all', dir = 'src2vi', query = '', addLang = 'en', addTag = '';
+  let deck = [], idx = 0, flipped = false;
+  const allWords = () => Store.data.myVocab || (Store.data.myVocab = []);
+  const buildDeck = () => {
+    const src = allWords().filter(x => filter === 'all' || x.lang === filter);
+    deck = shuffle(src); idx = 0; flipped = false;
+  };
+  buildDeck();
+
+  function draw() {
+    const words = allWords();
+    const tabs = `<div class="seg" style="margin-bottom:8px">
+      <button data-m="list" class="${mode === 'list' ? 'on' : ''}">📋 Danh sách (${words.length})</button>
+      <button data-m="card" class="${mode === 'card' ? 'on' : ''}">🃏 Flashcard</button>
+      <button data-m="add" class="${mode === 'add' ? 'on' : ''}">➕ Thêm từ</button>
+    </div>`;
+
+    if (mode === 'add') {
+      v.innerHTML = `${tabs}
+        <div class="card">
+          <label class="f" style="margin-top:0">Ngôn ngữ</label>
+          <div class="seg"><button data-al="en" class="${addLang === 'en' ? 'on' : ''}">🇬🇧 Tiếng Anh</button><button data-al="ja" class="${addLang === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật</button></div>
+          <label class="f">Nhóm / Chủ đề (tùy chọn)</label>
+          <input type="text" id="mvTag" value="${esc(addTag)}" placeholder="VD: Đọc sách, Công việc, N5...">
+          <label class="f">Dán danh sách từ (mỗi dòng 1 từ, dạng <code>từ: nghĩa</code>)</label>
+          <textarea id="mvBulk" rows="8" placeholder="demise: sự qua đời&#10;coffin: quan tài&#10;widow: góa phụ&#10;condolence: lời chia buồn"></textarea>
+          <button class="btn primary block" id="mvSave" style="margin-top:10px">💾 Lưu vào Sổ tay</button>
+          <p class="muted" style="margin-top:6px"><small>Hỗ trợ tách bằng dấu <b>:</b> hoặc <b>-</b> hoặc <b>=</b>. Dữ liệu tự đồng bộ cùng GitHub Gist.</small></p>
+        </div>`;
+      $$('[data-al]', v).forEach(b => b.onclick = () => { addLang = b.dataset.al; draw(); });
+      $('#mvTag').oninput = e => { addTag = e.target.value; };
+      $('#mvSave').onclick = () => {
+        const lines = $('#mvBulk').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (!lines.length) return toast('Hãy dán ít nhất 1 dòng từ vựng');
+        const tag = $('#mvTag').value.trim();
+        let added = 0;
+        const now = Date.now();
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(/^(.+?)\s*(?::|：| - | = |\t)\s*(.+)$/);
+          if (!m) continue;
+          const word = m[1].trim(), vi = m[2].trim();
+          if (!word || !vi) continue;
+          words.unshift({ id: 'm' + (now + i).toString(36), lang: addLang, word, vi, tag });
+          added++;
+        }
+        if (!added) return toast('Không tách được dòng nào — dùng dạng "từ: nghĩa" nhé');
+        Store.save(); toast(`✅ Đã thêm ${added} từ vào Sổ tay`);
+        mode = 'list'; buildDeck(); draw();
+      };
+    } else if (mode === 'card') {
+      if (!deck.length) {
+        v.innerHTML = `${tabs}<div class="card center"><p class="muted">Chưa có từ nào trong nhóm này.</p><button class="btn primary" data-m="add">➕ Thêm từ ngay</button></div>`;
+      } else {
+        const it = deck[idx % deck.length], L = it.lang === 'ja' ? JA : EN(), k = 'mv:' + it.id;
+        const front = dir === 'src2vi'
+          ? `<div class="${it.lang === 'ja' ? 'jp' : 'big'}" style="font-size:1.7rem;margin:10px 0">${esc(it.word)}</div>
+             <div class="row" style="justify-content:center">${sayBtn(it.word, L, 1, '🔊 Nghe')}${sayBtn(it.word, L, 0.75, '🐢 Chậm')}</div>`
+          : `<p class="muted" style="margin-bottom:4px">Nói bằng ${it.lang === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'}:</p><div class="big" style="font-size:1.4rem;margin:12px 0">🇻🇳 ${esc(it.vi)}</div>`;
+        const back = dir === 'src2vi'
+          ? `<div class="card soft"><div class="big" style="font-size:1.2rem">🇻🇳 ${esc(it.vi)}</div></div>`
+          : `<div class="card soft"><div class="${it.lang === 'ja' ? 'jp' : 'big'}" style="font-size:1.5rem">${esc(it.word)}</div>
+             <div class="row" style="justify-content:center;margin-top:6px">${sayBtn(it.word, L, 1, '🔊 Nghe')}${sayBtn(it.word, L, 0.75, '🐢 Chậm')}</div></div>`;
+        v.innerHTML = `${tabs}
+          <div class="row between" style="margin-bottom:6px">
+            <div class="seg" style="flex:1"><button data-f="all" class="${filter === 'all' ? 'on' : ''}">Tất cả</button><button data-f="en" class="${filter === 'en' ? 'on' : ''}">EN</button><button data-f="ja" class="${filter === 'ja' ? 'on' : ''}">JA</button></div>
+            <div class="seg" style="flex:1"><button data-dir="src2vi" class="${dir === 'src2vi' ? 'on' : ''}">Từ → VI</button><button data-dir="vi2src" class="${dir === 'vi2src' ? 'on' : ''}">VI → Từ</button></div>
+          </div>
+          <div class="card center" id="mvCard" style="min-height:210px;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
+            <div class="row between" style="margin-bottom:8px"><span class="pill">Thẻ ${(idx % deck.length) + 1}/${deck.length}${it.tag ? ' · ' + esc(it.tag) : ''}</span>${srsBtn(k)}</div>
+            ${front}
+            ${flipped ? `<div style="margin-top:12px">${back}</div>
+              <div class="grid2" style="margin-top:10px">
+                <button class="btn bad" data-q="0">Quên · ${SRS.label(k, 0)}</button>
+                <button class="btn" data-q="1">Khó · ${SRS.label(k, 1)}</button>
+                <button class="btn primary" data-q="2">Được · ${SRS.label(k, 2)}</button>
+                <button class="btn ok" data-q="3">Dễ · ${SRS.label(k, 3)}</button>
+              </div>` : '<p class="muted" style="margin:16px 0 0"><small>👆 Chạm vào thẻ để lật xem đáp án</small></p>'}
+          </div>
+          <div class="row"><button class="btn" id="prev">‹ Trước</button><button class="btn ghost" id="shuf">🔀 Trộn</button><span class="spacer"></span><button class="btn" id="next">Bỏ qua ›</button></div>`;
+        if (dir === 'src2vi' && !flipped) Speech.speak(it.word, L, 1);
+        $('#mvCard').onclick = e => {
+          if (e.target.closest('button, a')) return;
+          flipped = !flipped; draw();
+          if (flipped && dir === 'vi2src') Speech.speak(it.word, L, 1);
+        };
+        $('#prev').onclick = () => { idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); };
+        $('#next').onclick = () => { idx = (idx + 1) % deck.length; flipped = false; draw(); };
+        $('#shuf').onclick = () => { buildDeck(); draw(); };
+        $$('[data-dir]', v).forEach(b => b.onclick = () => { dir = b.dataset.dir; flipped = false; draw(); });
+        $$('[data-q]', v).forEach(b => b.onclick = () => { SRS.rate(k, +b.dataset.q); Store.log('vocab'); idx = (idx + 1) % deck.length; flipped = false; draw(); });
+      }
+    } else {
+      const q = query.trim().toLowerCase();
+      const list = words.filter(x => (filter === 'all' || x.lang === filter) && (!q || x.word.toLowerCase().includes(q) || x.vi.toLowerCase().includes(q) || (x.tag || '').toLowerCase().includes(q)));
+      v.innerHTML = `${tabs}
+        <div class="seg" style="margin-bottom:8px"><button data-f="all" class="${filter === 'all' ? 'on' : ''}">Tất cả</button><button data-f="en" class="${filter === 'en' ? 'on' : ''}">🇬🇧 Tiếng Anh</button><button data-f="ja" class="${filter === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật</button></div>
+        <input type="search" id="mvq" value="${esc(query)}" placeholder="Tìm từ trong sổ tay…" style="margin-bottom:8px">
+        ${list.map(x => {
+        const L = x.lang === 'ja' ? JA : EN(), k = 'mv:' + x.id;
+        return `<div class="card">
+            <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
+              <div style="flex:1;min-width:0">
+                <div class="${x.lang === 'ja' ? 'jp' : 'en-text'}" style="font-size:1.15rem">${esc(x.word)}</div>
+                ${x.tag ? `<span class="pill" style="margin-top:2px">${esc(x.tag)}</span>` : ''}
+              </div>
+              <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(x.word, L, 1, '🔊')}${srsBtn(k)}<button class="btn sm ghost" data-del="${x.id}" aria-label="Xóa">🗑</button></div>
+            </div>
+            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">🇻🇳 ${esc(x.vi)}</div>
+          </div>`;
+      }).join('') || '<div class="card center"><p class="muted">Chưa có từ nào. Bấm <b>➕ Thêm từ</b> để dán danh sách của bạn!</p></div>'}`;
+      const mvq = $('#mvq');
+      if (mvq) { mvq.oninput = e => { query = e.target.value; draw(); }; mvq.focus(); mvq.setSelectionRange(query.length, query.length); }
+      $$('[data-del]', v).forEach(b => b.onclick = () => {
+        const id = b.dataset.del;
+        Store.data.myVocab = words.filter(x => x.id !== id);
+        SRS.remove('mv:' + id); Store.save(); buildDeck(); draw();
+      });
+    }
+    $$('[data-m]', v).forEach(b => b.onclick = () => { mode = b.dataset.m; if (mode === 'card') buildDeck(); draw(); });
+    $$('[data-f]', v).forEach(b => b.onclick = () => { filter = b.dataset.f; buildDeck(); draw(); });
+  }
+  draw();
+});
+
+/* =========================================================
    NGHE THỤ ĐỘNG (AUTO-PLAY PLAYLIST — ANH & NHẬT)
    ========================================================= */
 route('listen-auto', v => {
@@ -1274,6 +1409,11 @@ route('review', v => {
       front = `<p class="muted">Nói câu tiếng Anh tự nhiên cho ý:</p><div class="big">🇻🇳 ${esc(it.vi)}</div>`;
       back = `<div class="card soft"><div class="en-text">${esc(it.text)}</div>${sayBtn(it.text, L)}${sayBtn(it.text, L, 0.75, '🐢')}</div>`;
       refs = [it.text];
+    } else if (type === 'mv') {
+      lang = it.lang === 'ja' ? JA : L;
+      front = `<p class="muted">Nói bằng ${it.lang === 'ja' ? 'tiếng Nhật' : 'tiếng Anh'}:</p><div class="big">🇻🇳 ${esc(it.vi)}</div>`;
+      back = `<div class="card soft"><div class="${it.lang === 'ja' ? 'jp' : 'en-text'}">${esc(it.word)}</div>${sayBtn(it.word, lang)}${sayBtn(it.word, lang, 0.75, '🐢')}</div>`;
+      refs = [it.word];
     } else {
       const f = furi(it.f); lang = JA;
       front = `<p class="muted">Nói bằng tiếng Nhật:</p><div class="big">🇻🇳 ${esc(it.vi)}</div>`;
@@ -1584,7 +1724,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.17 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.0.18 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
