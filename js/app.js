@@ -16,7 +16,7 @@ function toast(msg, ms = 2600) {
 const App = { installEvt: null };
 
 /* ---------------- Dữ liệu ---------------- */
-const D = { kana: null, ja: null, vocab: null, grammar: null, en: null };
+const D = { kana: null, ja: null, vocab: null, grammar: null, particles: null, en: null };
 const hira2kata = s => s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 const kata2hira = s => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
@@ -44,8 +44,8 @@ function buildKana(raw) {
 
 async function loadData() {
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-  const [k, j, v, g, e] = await Promise.all([get('data/ja-kana.json'), get('data/ja-phrases.json'), get('data/ja-vocab.json'), get('data/ja-grammar.json'), get('data/en-real.json')]);
-  D.kana = buildKana(k); D.ja = j; D.vocab = v; D.grammar = g; D.en = e;
+  const [k, j, v, g, pt, e] = await Promise.all([get('data/ja-kana.json'), get('data/ja-phrases.json'), get('data/ja-vocab.json'), get('data/ja-grammar.json'), get('data/ja-particles.json'), get('data/en-real.json')]);
+  D.kana = buildKana(k); D.ja = j; D.vocab = v; D.grammar = g; D.particles = pt; D.en = e;
 }
 
 const lessonsOf = lang => Store.data.lessons.filter(l => l.lang === lang);
@@ -391,7 +391,8 @@ route('en', v => {
       ${tile('#/en/shadow', '🗣️', '2. Luyện trôi chảy (Shadowing)', 'Nghe mẫu → giữ mic đọc theo, máy chấm % khớp từ → tự phát Mẫu → Giọng bạn để so nhịp.')}
       ${tile('#/en/reflex', '⚡', '3. Phản xạ 5 giây', 'Thấy ý tiếng Việt → 5 giây nói ra miệng → so với đáp án Công sở / Thân mật.')}
       ${tile('#/my-vocab', '📓', '4. Sổ tay từ của tôi', 'Tự dán danh sách từ mới (từ: nghĩa) để học Flashcard & ôn tập SRS.')}
-      ${tile('#/ai', '🤖', '5. AI đối đáp', 'Họp, nhờ đồng nghiệp, mua đồ, tán gẫu… (cần Free API key).')}
+      ${tile('#/vocab-quiz?src=mv', '🎯', '5. Quiz từ vựng Sổ tay', 'Trắc nghiệm 10 câu nhanh từ chính bộ từ bạn đã lưu trong Sổ tay.')}
+      ${tile('#/ai', '🤖', '6. AI đối đáp', 'Họp, nhờ đồng nghiệp, mua đồ, tán gẫu… (cần Free API key).')}
     </div>
     ${ls.length ? `<h2>📘 Bài học do AI tạo</h2>${ls.map(l => `<div class="card"><b>${esc(l.title)}</b><div class="row" style="margin-top:8px">
       ${(l.listen || []).length ? `<a class="btn sm" href="#/en/listen?cat=L:${l.id}">👂 Nghe</a>` : ''}
@@ -590,6 +591,8 @@ route('ja', v => {
       ${tile('#/ja/pairs', '👂', 'Chặng 2 · Trường âm & âm ngắt っ', 'obasan ≠ obaasan, kite ≠ kitte, byōin ≠ biyōin.')}
       ${tile('#/ja/vocab', '🃏', 'Chặng 2 · Từ vựng N5 & Flashcard', '120 từ cốt lõi theo chủ đề, lật thẻ Flashcard & đẩy vào lịch ôn SRS.')}
       ${tile('#/ja/grammar', '📘', 'Chặng 2 · Ngữ pháp Minna N5 (Bài 1–10)', `Công thức ngắn + ví dụ nghe được + bẫy hay sai (${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/10 bài xong).`)}
+      ${tile('#/ja/particles', '🧩', 'Chặng 2 · Điền trợ từ (は・が・を・に・で)', '35 câu ngắn thực tế chọn đúng trợ từ kèm giải thích 1 dòng (100% offline).')}
+      ${tile('#/vocab-quiz?src=n5', '🎯', 'Chặng 2 · Quiz trắc nghiệm từ vựng', '10 câu trắc nghiệm 4 đáp án (Từ vựng N5 hoặc Sổ tay của tôi).')}
       ${tile('#/ja/phrases', '💬', 'Chặng 3 · Mẫu câu sống còn', 'Chào hỏi, công sở, konbini, tàu điện… 3 nấc hiển thị Furigana/Romaji.')}
       ${tile('#/ai', '🤖', 'Chặng 4 · AI Senpai', 'Hội thoại cực chậm N5, giải thích trợ từ は・を・に・で.')}
     </div>
@@ -760,6 +763,177 @@ route('lookup', v => {
     });
   }
   draw();
+});
+
+/* ---------- Mini-game Điền trợ từ tiếng Nhật ---------- */
+route('ja/particles', v => {
+  setTitle('🧩 Điền trợ từ N5', '#/ja');
+  const all = (D.particles && D.particles.questions) || [];
+  let seq = [], qi = 0, ok = 0, locked = false, picked = null, wrong = [];
+  function start(pool = all) {
+    seq = shuffle(pool).slice(0, Math.min(10, pool.length));
+    qi = 0; ok = 0; locked = false; picked = null; wrong = [];
+    draw();
+  }
+  function draw() {
+    if (qi >= seq.length) {
+      const done = Math.max(seq.length, 1), pct = Math.round(100 * ok / done);
+      v.innerHTML = `<div class="card center">
+          <div class="score ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}">${ok}/${done} · ${pct}%</div>
+          <p class="muted">${pct >= 80 ? 'Nắm trợ từ rất chắc rồi đó! 🎉' : 'Xem lại các câu sai để nhớ rõ cách dùng trợ từ nhé.'}</p>
+        </div>
+        ${wrong.length ? `<div class="card"><b>Câu làm sai (${wrong.length}):</b>${wrong.map(w => {
+          const full = furi(w.f.replace('[___]', w.ans));
+          return `<div class="card soft" style="padding:8px 10px;margin:6px 0">
+            <div class="jp" style="font-size:1.1rem;line-height:1.6">${full.html}</div>
+            <div class="vi" style="font-size:.88rem">🇻🇳 ${esc(w.vi)}</div>
+            <small class="muted">💡 <b>${esc(w.ans)}</b>: ${esc(w.why)}</small>
+          </div>`;
+        }).join('')}</div>` : ''}
+        <div class="stack">
+          <button class="btn primary block" id="ptAgain">🔁 Lượt 10 câu mới</button>
+          ${wrong.length ? '<button class="btn block" id="ptWrong">🎯 Làm lại câu sai</button>' : ''}
+        </div>`;
+      $('#ptAgain').onclick = () => start(all);
+      const pw = $('#ptWrong'); if (pw) pw.onclick = () => start(wrong);
+      return;
+    }
+    const q = seq[qi];
+    const dispF = locked ? q.f.replace('[___]', q.ans) : q.f;
+    const f = furi(dispF);
+    const fullPlain = furi(q.f.replace('[___]', q.ans)).plain;
+    const opts = q._opts || (q._opts = shuffle(q.opts));
+    v.innerHTML = `<div class="card center">
+        <div class="row between"><span class="pill">Câu ${qi + 1}/${seq.length}</span><span class="pill">✓ ${ok}</span></div>
+        <div class="jp" style="font-size:1.35rem;line-height:1.9;margin:12px 0 4px">${f.html.replace('[___]', '<span class="hl" style="padding:2px 10px">___</span>')}</div>
+        <div class="romaji" style="font-size:.9rem">${esc(locked ? q.r.replace('[___]', q.ans) : q.r)}</div>
+        <p class="vi" style="margin:6px 0 10px">🇻🇳 ${esc(q.vi)}</p>
+        <div class="qopts">${opts.map(o => {
+          let cls = '';
+          if (locked) cls = o === q.ans ? 'ok' : (o === picked ? 'bad' : '');
+          return `<button class="qopt ${cls}" data-o="${esc(o)}" ${locked ? 'disabled' : ''}>${esc(o)}</button>`;
+        }).join('')}</div>
+        ${locked ? `<div class="card soft" style="margin-top:12px;text-align:left">
+          <div class="row between"><b>${picked === q.ans ? '✅ Chính xác!' : `❌ Đáp án đúng: ${esc(q.ans)}`}</b>${sayBtn(fullPlain, JA, 0.9, '🔊 Nghe')}</div>
+          <p style="margin:.4rem 0 0"><small>💡 ${esc(q.why)}</small></p>
+        </div>
+        <button class="btn primary block" id="ptNext" style="margin-top:10px">${qi + 1 >= seq.length ? 'Xem kết quả' : 'Câu tiếp theo ›'}</button>` : ''}
+      </div>`;
+    if (!locked) {
+      $$('[data-o]', v).forEach(b => b.onclick = () => {
+        picked = b.dataset.o; locked = true;
+        if (picked === q.ans) ok++; else wrong.push(q);
+        Store.log('grammar');
+        draw();
+        Speech.speak(fullPlain, JA, 0.9);
+      });
+    } else {
+      $('#ptNext').onclick = () => { qi++; locked = false; picked = null; draw(); };
+    }
+  }
+  start(all);
+});
+
+/* ---------- Quiz trắc nghiệm từ vựng (N5 + Sổ tay của tôi) ---------- */
+route('vocab-quiz', (v, p) => {
+  setTitle('🎯 Quiz từ vựng', '#/');
+  let src = p.src === 'mv' ? 'mv' : 'n5', mode = 'read';
+  let seq = [], qi = 0, ok = 0, locked = false, picked = null, wrong = [];
+
+  function poolOf() {
+    if (src === 'mv') {
+      return (Store.data.myVocab || []).map(x => ({
+        srsKey: 'mv:' + x.id, lang: x.lang === 'ja' ? JA : EN(),
+        word: x.word, sub: x.ipa || '', mean: x.vi
+      }));
+    }
+    return (D.vocab && D.vocab.words || []).map(x => {
+      const f = furi(x.f);
+      return {
+        srsKey: 'jv:' + x.id, lang: JA,
+        word: f.plain, html: f.html, sub: x.r,
+        mean: x.en ? `${x.en} · ${x.vi}` : x.vi
+      };
+    });
+  }
+
+  function start(customPool) {
+    const pool = customPool || poolOf();
+    if (pool.length < 4) {
+      v.innerHTML = `<div class="seg" style="margin-bottom:8px"><button data-s="n5" class="${src === 'n5' ? 'on' : ''}">🇯🇵 Từ vựng N5</button><button data-s="mv" class="${src === 'mv' ? 'on' : ''}">📓 Sổ tay của tôi</button></div>
+        <div class="card center"><p class="muted">Cần ít nhất <b>4 từ</b> để tạo Quiz trắc nghiệm (hiện có ${pool.length} từ).</p>
+        <a class="btn primary" href="#/my-vocab?m=add">➕ Thêm từ vào Sổ tay</a></div>`;
+      $$('[data-s]', v).forEach(b => b.onclick = () => { src = b.dataset.s; start(); });
+      return;
+    }
+    seq = shuffle(pool).slice(0, Math.min(10, pool.length)).map(it => {
+      const dist = shuffle(pool.filter(x => x.mean !== it.mean)).slice(0, 3);
+      return { it, opts: shuffle([it, ...dist]) };
+    });
+    qi = 0; ok = 0; locked = false; picked = null; wrong = [];
+    draw();
+  }
+
+  function draw() {
+    if (qi >= seq.length) {
+      const done = Math.max(seq.length, 1), pct = Math.round(100 * ok / done);
+      v.innerHTML = `<div class="card center">
+          <div class="score ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}">${ok}/${done} · ${pct}%</div>
+          <p class="muted">${pct >= 80 ? 'Nhớ từ cực tốt! 🎉' : 'Thêm các từ sai vào Ôn tập SRS để máy nhắc ôn lại nhé.'}</p>
+        </div>
+        ${wrong.length ? `<div class="card">
+          <div class="row between" style="margin-bottom:6px"><b>Từ làm sai (${wrong.length}):</b><button class="btn sm primary" id="vqSrsAll">★ Thêm tất cả vào SRS</button></div>
+          ${wrong.map(w => `<div class="card soft row between" style="padding:8px 10px;margin:6px 0">
+            <div style="flex:1;min-width:0"><b>${esc(w.word)}</b>${w.sub ? ` <small class="romaji">${esc(w.sub)}</small>` : ''}<div class="vi" style="font-size:.88rem">${esc(w.mean)}</div></div>
+            ${sayBtn(w.word, w.lang, 0.9, '🔊')}
+          </div>`).join('')}
+        </div>` : ''}
+        <div class="stack">
+          <button class="btn primary block" id="vqAgain">🔁 Lượt 10 câu mới</button>
+          <a class="btn ghost block" href="${src === 'mv' ? '#/my-vocab' : '#/ja/vocab'}">Quay lại danh sách từ</a>
+        </div>`;
+      $('#vqAgain').onclick = () => start();
+      const sa = $('#vqSrsAll');
+      if (sa) sa.onclick = () => { wrong.forEach(w => SRS.add(w.srsKey)); toast(`★ Đã thêm ${wrong.length} từ vào Ôn tập SRS`); sa.disabled = true; };
+      return;
+    }
+    const { it, opts } = seq[qi];
+    const prompt = mode === 'audio'
+      ? `<div style="margin:18px 0"><button class="btn primary" data-say="${esc(it.word)}" data-lang="${it.lang}" data-rate="0.9">🔊 Nghe từ</button></div>`
+      : `<div class="${it.lang === JA ? 'jp' : 'big'}" style="font-size:1.8rem;margin:10px 0 2px">${it.html || esc(it.word)}</div>
+         ${it.sub ? `<div class="romaji" style="margin-bottom:6px">${esc(it.sub)}</div>` : ''}
+         <div>${sayBtn(it.word, it.lang, 0.9, '🔊 Nghe')}</div>`;
+    v.innerHTML = `
+      <div class="row between" style="margin-bottom:8px">
+        <div class="seg" style="flex:1"><button data-s="n5" class="${src === 'n5' ? 'on' : ''}">🇯🇵 N5</button><button data-s="mv" class="${src === 'mv' ? 'on' : ''}">📓 Sổ tay</button></div>
+        <div class="seg" style="flex:1"><button data-md="read" class="${mode === 'read' ? 'on' : ''}">Nhìn từ</button><button data-md="audio" class="${mode === 'audio' ? 'on' : ''}">🔊 Nghe</button></div>
+      </div>
+      <div class="card center">
+        <div class="row between"><span class="pill">Câu ${qi + 1}/${seq.length}</span><span class="pill">✓ ${ok}</span></div>
+        ${prompt}
+        <div class="stack" style="margin-top:12px">${opts.map((o, i) => {
+          let cls = '';
+          if (locked) cls = o === it ? 'ok' : (i === picked ? 'bad' : '');
+          return `<button class="btn block ${cls}" style="min-height:48px;font-weight:500" data-oi="${i}" ${locked ? 'disabled' : ''}>${esc(o.mean)}</button>`;
+        }).join('')}</div>
+        ${locked ? `<button class="btn primary block" id="vqNext" style="margin-top:12px">${qi + 1 >= seq.length ? 'Xem kết quả' : 'Câu tiếp theo ›'}</button>` : ''}
+      </div>`;
+    if (mode === 'audio' && !locked) Speech.speak(it.word, it.lang, 0.9);
+    $$('[data-s]', v).forEach(b => b.onclick = () => { src = b.dataset.s; start(); });
+    $$('[data-md]', v).forEach(b => b.onclick = () => { mode = b.dataset.md; draw(); });
+    if (!locked) {
+      $$('[data-oi]', v).forEach(b => b.onclick = () => {
+        picked = +b.dataset.oi; locked = true;
+        if (opts[picked] === it) ok++; else wrong.push(it);
+        Store.log('vocab');
+        draw();
+        if (mode !== 'audio') Speech.speak(it.word, it.lang, 0.9);
+      });
+    } else {
+      $('#vqNext').onclick = () => { qi++; locked = false; picked = null; draw(); };
+    }
+  }
+  start();
 });
 
 /* ---------- Bảng chữ cái ---------- */
@@ -2286,7 +2460,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.1.1 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.1.2 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
