@@ -22,6 +22,8 @@ const Store = (() => {
     stats: { days: {}, kanaMiss: {} },
     lessons: [],
     myVocab: [],
+    grammarDone: {},
+    lookupHistory: [],
     updatedAt: 0
   });
 

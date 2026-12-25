@@ -16,7 +16,7 @@ function toast(msg, ms = 2600) {
 const App = { installEvt: null };
 
 /* ---------------- Dữ liệu ---------------- */
-const D = { kana: null, ja: null, vocab: null, en: null };
+const D = { kana: null, ja: null, vocab: null, grammar: null, en: null };
 const hira2kata = s => s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 const kata2hira = s => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
@@ -44,8 +44,8 @@ function buildKana(raw) {
 
 async function loadData() {
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-  const [k, j, v, e] = await Promise.all([get('data/ja-kana.json'), get('data/ja-phrases.json'), get('data/ja-vocab.json'), get('data/en-real.json')]);
-  D.kana = buildKana(k); D.ja = j; D.vocab = v; D.en = e;
+  const [k, j, v, g, e] = await Promise.all([get('data/ja-kana.json'), get('data/ja-phrases.json'), get('data/ja-vocab.json'), get('data/ja-grammar.json'), get('data/en-real.json')]);
+  D.kana = buildKana(k); D.ja = j; D.vocab = v; D.grammar = g; D.en = e;
 }
 
 const lessonsOf = lang => Store.data.lessons.filter(l => l.lang === lang);
@@ -355,6 +355,8 @@ route('', v => {
     <div class="grid2 home-quick">
       ${tile('#/listen-auto', '🎧', 'Nghe thụ động', 'Anh & Nhật · rảnh tay', 'compact')}
       ${tile('#/my-vocab', '📓', 'Sổ tay của tôi', `${(Store.data.myVocab || []).length} từ · Flashcard`, 'compact')}
+      ${tile('#/lookup', '🔍', 'Tra & Phân tích', 'Anh/Nhật · lưu 1 chạm', 'compact')}
+      ${tile('#/ja/grammar', '📘', 'Minna N5', `${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/10 bài ngữ pháp`, 'compact')}
     </div>
     <h2 class="home-h2">ENG thực chiến</h2>
     <div class="grid2 home-grid">
@@ -587,10 +589,177 @@ route('ja', v => {
       ${tile('#/ja/quiz', '🎯', 'Chặng 1 · Quiz phản xạ', 'Chọn nhanh trong 2–3 giây, tự ưu tiên chữ hay sai.')}
       ${tile('#/ja/pairs', '👂', 'Chặng 2 · Trường âm & âm ngắt っ', 'obasan ≠ obaasan, kite ≠ kitte, byōin ≠ biyōin.')}
       ${tile('#/ja/vocab', '🃏', 'Chặng 2 · Từ vựng N5 & Flashcard', '120 từ cốt lõi theo chủ đề, lật thẻ Flashcard & đẩy vào lịch ôn SRS.')}
+      ${tile('#/ja/grammar', '📘', 'Chặng 2 · Ngữ pháp Minna N5 (Bài 1–10)', `Công thức ngắn + ví dụ nghe được + bẫy hay sai (${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/10 bài xong).`)}
       ${tile('#/ja/phrases', '💬', 'Chặng 3 · Mẫu câu sống còn', 'Chào hỏi, công sở, konbini, tàu điện… 3 nấc hiển thị Furigana/Romaji.')}
       ${tile('#/ai', '🤖', 'Chặng 4 · AI Senpai', 'Hội thoại cực chậm N5, giải thích trợ từ は・を・に・で.')}
     </div>
     ${ls.length ? `<h2>📘 Bài học do AI tạo</h2>${ls.map(l => `<a class="card row between" style="color:inherit" href="#/ja/phrases?t=L:${l.id}"><b>${esc(l.title)}</b><span class="pill">${(l.phrases || []).length} câu</span></a>`).join('')}` : ''}`;
+});
+
+/* ---------- Ngữ pháp Minna no Nihongo N5 (Bài 1–10) ---------- */
+route('ja/grammar', (v, p) => {
+  setTitle('📘 Ngữ pháp Minna N5', '#/ja');
+  const lessons = (D.grammar && D.grammar.lessons) || [];
+  let curId = p.b || (lessons[0] && lessons[0].id) || 'b01';
+  const doneMap = () => Store.data.grammarDone || (Store.data.grammarDone = {});
+
+  function draw() {
+    const dm = doneMap();
+    const doneCnt = lessons.filter(l => dm[l.id]).length;
+    const ls = lessons.find(l => l.id === curId) || lessons[0];
+    if (!ls) { v.innerHTML = '<div class="card">Chưa có dữ liệu ngữ pháp.</div>'; return; }
+    const isDone = !!dm[ls.id];
+    const idx = lessons.indexOf(ls);
+
+    v.innerHTML = `
+      <div class="row between" style="margin-bottom:6px">
+        <span class="pill">Tiến độ: ${doneCnt}/${lessons.length} bài</span>
+        <button class="btn sm ${isDone ? 'ok' : ''}" id="grDone">${isDone ? '✓ Đã học xong bài' : '○ Đánh dấu đã học'}</button>
+      </div>
+      <div class="chips">${lessons.map(l => `<button class="chip ${l.id === ls.id ? 'on' : ''}" data-b="${l.id}">Bài ${l.num}${dm[l.id] ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="card soft"><b>Bài ${ls.num}: ${esc(ls.title)}</b></div>
+      ${ls.points.map((pt, i) => `
+        <div class="card">
+          <div class="row between" style="margin-bottom:4px"><span class="pill">Mẫu ${i + 1}</span></div>
+          <div class="big" style="font-size:1.15rem;color:var(--primary)">${esc(pt.formula)}</div>
+          <p style="margin:.4rem 0 .6rem">${esc(pt.desc)}</p>
+          ${pt.examples.map(ex => {
+            const f = furi(ex.f);
+            return `<div class="card soft" style="padding:10px;margin:6px 0">
+              <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
+                <div style="flex:1;min-width:0">
+                  <div class="jp" style="font-size:1.15rem;line-height:1.7">${f.html}</div>
+                  <div class="romaji" style="font-size:.85rem">${esc(ex.r)}</div>
+                  <div class="vi" style="font-size:.9rem">🇻🇳 ${esc(ex.vi)}</div>
+                </div>
+                <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(f.plain, JA, 1, '🔊')}${sayBtn(f.plain, JA, 0.7, '🐢')}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`).join('')}
+      ${(ls.traps || []).length ? `<div class="card" style="border-color:var(--warn)">
+        <b>⚠️ Bẫy hay sai ở Bài ${ls.num}</b>
+        <ul class="anat">${ls.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      </div>` : ''}
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="grPrev" ${idx <= 0 ? 'disabled' : ''}>‹ Bài trước</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="grNext" ${idx >= lessons.length - 1 ? 'disabled' : ''}>Bài sau ›</button>
+      </div>`;
+
+    $$('[data-b]', v).forEach(b => b.onclick = () => { curId = b.dataset.b; draw(); window.scrollTo(0, 0); });
+    $('#grDone').onclick = () => {
+      dm[ls.id] = !dm[ls.id];
+      if (dm[ls.id]) Store.log('grammar');
+      Store.save(); toast(dm[ls.id] ? `✓ Đã đánh dấu xong Bài ${ls.num}` : `Đã bỏ đánh dấu Bài ${ls.num}`);
+      draw();
+    };
+    const pr = $('#grPrev'); if (pr) pr.onclick = () => { curId = lessons[idx - 1].id; draw(); window.scrollTo(0, 0); };
+    const nx = $('#grNext'); if (nx) nx.onclick = () => { curId = lessons[idx + 1].id; draw(); window.scrollTo(0, 0); };
+  }
+  draw();
+});
+
+/* ---------- Tra & Phân tích câu nhanh (Anh & Nhật) ---------- */
+route('lookup', v => {
+  setTitle('🔍 Tra & Phân tích nhanh', '#/');
+  let lang = 'en', query = '', result = null, busy = false;
+  const hist = () => Store.data.lookupHistory || (Store.data.lookupHistory = []);
+
+  function saveToVocab(r, l) {
+    const words = Store.data.myVocab || (Store.data.myVocab = []);
+    const word = String(r.word || query).trim();
+    const vi = String(r.vi || '').trim();
+    if (!word || !vi) return toast('Thiếu từ hoặc nghĩa để lưu');
+    const id = 'm' + Date.now().toString(36);
+    const ipa = l === 'en' ? String(r.ipa || '').trim() : String(r.reading || r.romaji || '').trim();
+    words.unshift({ id, lang: l, word, ipa, vi, tag: 'Tra nhanh' });
+    SRS.add('mv:' + id);
+    Store.save();
+    toast('★ Đã lưu vào Sổ tay (tag: Tra nhanh) & bật Ôn tập SRS!');
+  }
+
+  function renderResult(r, l) {
+    const L = l === 'ja' ? JA : EN();
+    return `<div class="card">
+      <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
+        <div style="flex:1;min-width:0">
+          <div class="${l === 'ja' ? 'jp' : 'big'}" style="font-size:1.35rem">${esc(r.word || '')}</div>
+          ${l === 'en' && r.ipa ? `<div class="romaji">${esc(r.ipa)}</div>` : ''}
+          ${l === 'ja' && r.reading ? `<div class="muted" style="font-size:.95rem">${esc(r.reading)}</div>` : ''}
+          ${l === 'ja' && r.romaji ? `<div class="romaji">${esc(r.romaji)}</div>` : ''}
+        </div>
+        <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(r.word || '', L, 1, '🔊')}${sayBtn(r.word || '', L, 0.75, '🐢')}</div>
+      </div>
+      <div style="margin:8px 0;font-weight:600">🇻🇳 ${esc(r.vi || '')}</div>
+      ${r.nuance ? `<div class="card soft" style="padding:10px;margin:8px 0"><small>💡 ${esc(r.nuance)}</small></div>` : ''}
+      ${(r.examples || []).length ? `<div style="margin-top:8px"><small class="muted"><b>Ví dụ:</b></small>${r.examples.map(ex => `
+        <div class="card soft" style="padding:8px 10px;margin:6px 0">
+          <div class="row between" style="flex-wrap:nowrap">
+            <div style="flex:1;min-width:0">
+              <div class="${l === 'ja' ? 'jp' : ''}" style="font-weight:600;font-size:.98rem">${esc(ex.text || '')}</div>
+              ${ex.reading ? `<div class="romaji" style="font-size:.82rem">${esc(ex.reading)}</div>` : ''}
+              <div class="vi" style="font-size:.88rem">🇻🇳 ${esc(ex.vi || '')}</div>
+            </div>
+            ${sayBtn(ex.text || '', L, 1, '🔊')}
+          </div>
+        </div>`).join('')}</div>` : ''}
+      <button class="btn primary block" id="lkSave" style="margin-top:10px">★ Lưu vào Sổ tay & Ôn tập SRS</button>
+    </div>`;
+  }
+
+  function draw() {
+    const h = hist();
+    v.innerHTML = `
+      ${AI.ready() ? '' : aiKeyCard()}
+      <div class="card">
+        <div class="seg" style="margin-bottom:8px">
+          <button data-ll="en" class="${lang === 'en' ? 'on' : ''}">🇬🇧 Tiếng Anh</button>
+          <button data-ll="ja" class="${lang === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật</button>
+        </div>
+        <textarea id="lkIn" rows="2" placeholder="${lang === 'ja' ? 'Dán từ hoặc câu tiếng Nhật cần phân tích…' : 'Dán từ, cụm từ hoặc câu tiếng Anh cần tra…'}">${esc(query)}</textarea>
+        <button class="btn primary block" id="lkGo" style="margin-top:8px" ${busy || !AI.ready() ? 'disabled' : ''}>${busy ? '⏳ Đang phân tích…' : '🔍 Phân tích ngay'}</button>
+      </div>
+      ${busy ? '<div class="spinner"></div>' : (result ? renderResult(result.data, result.lang) : '')}
+      ${h.length ? `<h2>🕘 Lịch sử tra gần nhất (${h.length})</h2>
+        ${h.map((item, i) => `<div class="card row between" style="cursor:pointer" data-hi="${i}">
+          <div style="flex:1;min-width:0">
+            <b>${item.lang === 'ja' ? '🇯🇵' : '🇬🇧'} ${esc(item.data.word || item.q)}</b>
+            <div class="muted" style="font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.data.vi || '')}</div>
+          </div>
+          <span class="btn sm ghost">Xem</span>
+        </div>`).join('')}` : ''}`;
+
+    $$('[data-ll]', v).forEach(b => b.onclick = () => { lang = b.dataset.ll; draw(); });
+    const inp = $('#lkIn');
+    if (inp) inp.oninput = e => {
+      query = e.target.value;
+      if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(query) && lang !== 'ja') { lang = 'ja'; $$('[data-ll]', v).forEach(x => x.classList.toggle('on', x.dataset.ll === 'ja')); }
+    };
+    const go = $('#lkGo');
+    if (go) go.onclick = async () => {
+      const q = ($('#lkIn').value || '').trim();
+      if (!q) return toast('Nhập từ hoặc câu cần tra trước nhé');
+      query = q; busy = true; draw();
+      try {
+        const data = await AI.chatJSON([{ role: 'user', content: AI.lookupPrompt(lang, q) }]);
+        result = { lang, q, data, at: Date.now() };
+        const arr = hist().filter(x => !(x.q === q && x.lang === lang));
+        arr.unshift(result);
+        Store.data.lookupHistory = arr.slice(0, 10);
+        Store.log('lookup'); Store.save();
+      } catch (e) { toast('❌ ' + e.message, 5000); }
+      busy = false; draw();
+    };
+    const sv = $('#lkSave');
+    if (sv && result) sv.onclick = () => saveToVocab(result.data, result.lang);
+    $$('[data-hi]', v).forEach(el => el.onclick = () => {
+      const item = h[+el.dataset.hi];
+      if (!item) return;
+      lang = item.lang; query = item.q; result = item; draw(); window.scrollTo(0, 0);
+    });
+  }
+  draw();
 });
 
 /* ---------- Bảng chữ cái ---------- */
@@ -2117,7 +2286,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.1.0 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.1.1 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -2227,6 +2396,7 @@ window.addEventListener('offline', updateNet);
     $('#view').innerHTML = `<div class="card">⚠️ Không tải được dữ liệu bài học (${esc(e.message)}).<br>Hãy mở app qua địa chỉ http(s)://, không mở trực tiếp file trên máy.</div>`;
     return;
   }
+  const lb = $('#lookupBtn'); if (lb) lb.onclick = () => { location.hash = '#/lookup'; };
   window.addEventListener('hashchange', render);
   render();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Sync.flush(); });

@@ -140,10 +140,19 @@ Give 10 listen items, 6 shadow items and 8 reflex items. Use natural, high-frequ
     return c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
   }
 
+  function lookupPrompt(lang, text) {
+    if (lang === 'ja') return `Analyze this Japanese word, phrase or sentence for a Vietnamese learner (beginner N5): "${text}".
+Respond ONLY with JSON:
+{"word":"original Japanese text","reading":"furigana or hiragana reading","romaji":"Hepburn romaji","vi":"Vietnamese meaning","nuance":"Giải thích ngắn gọn bằng tiếng Việt về từng trợ từ (は, を, に, で, が...) và cách dùng thực tế","examples":[{"text":"short Japanese example","reading":"romaji","vi":"Vietnamese translation"}]}`;
+    return `Analyze this English word, phrase or sentence for a Vietnamese learner (TOEIC ~700, US English): "${text}".
+Respond ONLY with JSON:
+{"word":"original English word/phrase","ipa":"US IPA pronunciation like /dɪˈmaɪz/ (if sentence, key connected-speech pronunciation)","vi":"Vietnamese meaning","nuance":"Giải thích ngắn gọn bằng tiếng Việt về sắc thái (công sở / đời thường), nối âm hoặc cách dùng tự nhiên","examples":[{"text":"natural English example","vi":"Vietnamese translation"}]}`;
+  }
+
   async function test() {
     const t = await chat([{ role: 'user', content: 'Reply with exactly: OK' }]);
     return t.trim().slice(0, 60);
   }
 
-  return { ready: readyChat, anyKey: () => !!(s().geminiKey || s().groqKey), transcribe, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, test };
+  return { ready: readyChat, anyKey: () => !!(s().geminiKey || s().groqKey), transcribe, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, lookupPrompt, test };
 })();
