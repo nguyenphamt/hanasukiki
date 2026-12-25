@@ -12,6 +12,7 @@ const Store = (() => {
     version: 1,
     settings: {
       theme: 'auto', rate: 1, captureMode: 'both', sttMode: 'auto', ttsMode: 'auto', jaDisplay: 0, quizTime: 3, reflexTime: 5,
+      dailyGoal: 20,
       voiceEn: '', voiceJa: '', enLang: 'en-US',
       provider: 'gemini', geminiKey: '', geminiModel: 'gemini-3.5-flash-lite',
       groqKey: '', groqModel: 'llama-3.3-70b-versatile',
@@ -51,6 +52,41 @@ const Store = (() => {
     const z = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
   };
+  const WEEK_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const dayTotal = (key = dayKey()) => {
+    const d = data.stats && data.stats.days && data.stats.days[key];
+    if (!d || typeof d !== 'object') return 0;
+    let sum = 0;
+    for (const v of Object.values(d)) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n > 0) sum += n;
+    }
+    return sum;
+  };
+  const dailyGoal = () => Math.max(1, Number(data.settings && data.settings.dailyGoal) || 20);
+  const weekStats = (n = 7) => {
+    const goal = dailyGoal();
+    const base = new Date();
+    const todayK = dayKey(base);
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(base);
+      d.setDate(base.getDate() - i);
+      const key = dayKey(d);
+      const count = dayTotal(key);
+      out.push({
+        key,
+        label: WEEK_LABELS[d.getDay()],
+        shortDate: `${d.getDate()}/${d.getMonth() + 1}`,
+        count,
+        goal,
+        pct: Math.min(100, Math.round(100 * count / goal)),
+        met: count >= goal,
+        isToday: key === todayK
+      });
+    }
+    return out;
+  };
 
   return {
     get data() { return data; },
@@ -58,6 +94,9 @@ const Store = (() => {
     save,
     set(k, v) { data.settings[k] = v; save(); },
     dayKey,
+    dayTotal,
+    dailyGoal,
+    weekStats,
     log(kind, n = 1) {
       const d = dayKey();
       const day = data.stats.days[d] || (data.stats.days[d] = {});
@@ -67,8 +106,8 @@ const Store = (() => {
     today() { return data.stats.days[dayKey()] || {}; },
     streak() {
       let s = 0; const d = new Date();
-      if (!data.stats.days[dayKey(d)]) d.setDate(d.getDate() - 1); // hôm nay chưa học vẫn giữ chuỗi hôm qua
-      while (data.stats.days[dayKey(d)]) { s++; d.setDate(d.getDate() - 1); }
+      if (!(dayTotal(dayKey(d)) > 0)) d.setDate(d.getDate() - 1); // hôm nay chưa học vẫn giữ chuỗi hôm qua
+      while (dayTotal(dayKey(d)) > 0) { s++; d.setDate(d.getDate() - 1); }
       return s;
     },
     exportObj() {

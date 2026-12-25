@@ -111,20 +111,26 @@ const chips = (items, cur, attr = 'data-cat') =>
   `<div class="chips">${items.map(c => `<button class="chip ${c.id === cur ? 'on' : ''}" ${attr}="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;
 const micBlock = (id, hint = 'Nhấn giữ để nói · hoặc chạm 1 lần để bắt đầu / chạm lại để dừng') =>
   `<div class="mic-wrap"><button class="mic" id="${id}" aria-label="Micro">🎙</button><div class="interim" id="${id}-i"></div><div class="mic-hint">${hint}</div></div>`;
-const tile = (href, ico, title, desc) => `<a class="tile" href="${href}"><span class="ico">${ico}</span><b>${esc(title)}</b><small class="muted">${esc(desc)}</small></a>`;
+const tile = (href, ico, title, desc, cls = '') => `<a class="tile${cls ? ' ' + cls : ''}" href="${href}"><span class="ico">${ico}</span><b>${esc(title)}</b><small class="muted">${esc(desc)}</small></a>`;
 
 /* Nút mic: nhấn giữ (push-to-talk) hoặc chạm để bật/tắt */
-function bindMic(btn, { lang, interimEl, onResult }) {
-  let ctrl = null, starting = null, downAt = 0, toggled = false;
+function bindMic(btn, { lang, interimEl, onResult, onRegisterCleanup } = {}) {
+  if (!btn) return;
+  let ctrl = null, starting = null, downAt = 0, toggled = false, cancelled = false;
   const L = typeof lang === 'function' ? lang : () => lang;
   const setI = t => { if (interimEl) interimEl.textContent = t; };
   async function start() {
     if (ctrl || starting) return;
     if (!Speech.hasSTT && !Speech.hasRec) { toast('Trình duyệt không hỗ trợ micro. Hãy dùng Chrome.'); return; }
+    cancelled = false;
     Speech.stopAll();
     btn.classList.add('rec'); setI('🎙 Đang nghe…');
     starting = Speech.capture({ lang: L(), onInterim: t => setI(t || '🎙 Đang nghe…') });
-    try { ctrl = await starting; } catch (e) { toast('Lỗi micro: ' + e.message); btn.classList.remove('rec'); setI(''); }
+    try {
+      const c = await starting;
+      if (cancelled || !document.body.contains(btn)) { if (c) c.stop(); }
+      else ctrl = c;
+    } catch (e) { toast('Lỗi micro: ' + e.message); btn.classList.remove('rec'); setI(''); }
     starting = null;
   }
   async function stop() {
@@ -151,7 +157,88 @@ function bindMic(btn, { lang, interimEl, onResult }) {
   btn.addEventListener('pointerup', up);
   btn.addEventListener('pointercancel', up);
   btn.addEventListener('contextmenu', e => e.preventDefault());
-  onCleanup(() => { if (ctrl) { ctrl.stop(); ctrl = null; } });
+  const cleanup = () => {
+    cancelled = true; toggled = false; downAt = 0;
+    if (ctrl) { try { ctrl.stop(); } catch (_) { } ctrl = null; }
+    btn.classList.remove('rec', 'busy');
+  };
+  if (typeof onRegisterCleanup === 'function') onRegisterCleanup(cleanup);
+  onCleanup(cleanup);
+}
+
+/* Vuốt trái/phải 1 tay cho Flashcard */
+function bindSwipe(el, { onLeft, onRight, onCommit } = {}) {
+  if (!el) return;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  let activeMode = null, sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, axis = '', aborted = false;
+
+  function reset() {
+    activeMode = null; axis = ''; aborted = false; dx = 0; dy = 0;
+    el.style.transform = '';
+    el.style.transition = '';
+  }
+  function start(mode, x, y, target) {
+    if (activeMode) return false;
+    if (target && target.closest('button, a, input, select, textarea, rt')) return false;
+    activeMode = mode; sx = x; sy = y; dx = 0; dy = 0; t0 = Date.now(); axis = ''; aborted = false;
+    el.style.transition = 'none';
+    return true;
+  }
+  function move(x, y) {
+    if (!activeMode || aborted) return;
+    dx = x - sx; dy = y - sy;
+    if (!axis) {
+      if (Math.abs(dx) <= 10 && Math.abs(dy) <= 10) return;
+      if (Math.abs(dy) > Math.abs(dx)) { aborted = true; el.style.transform = ''; el.style.transition = ''; return; }
+      axis = 'x';
+    }
+    if (axis === 'x') {
+      el.style.transform = `translateX(${clamp(dx * 0.35, -90, 90)}px) rotate(${clamp(dx * 0.02, -4, 4)}deg)`;
+    }
+  }
+  function end(e) {
+    if (!activeMode) return;
+    const elapsed = Date.now() - t0;
+    const commit = !aborted && (Math.abs(dx) >= 50 || (Math.abs(dx) >= 32 && elapsed < 280)) && Math.abs(dx) > Math.abs(dy) * 1.2;
+    const dirX = dx;
+    reset();
+    if (commit) {
+      if (e && e.cancelable && e.type === 'touchend') e.preventDefault();
+      onCommit && onCommit();
+      if (dirX < 0) onLeft && onLeft();
+      else if (dirX > 0) onRight && onRight();
+    }
+  }
+
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    start('touch', t.clientX, t.clientY, e.target);
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (activeMode !== 'touch' || !e.touches.length) return;
+    const t = e.touches[0];
+    move(t.clientX, t.clientY);
+  }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (activeMode !== 'touch') return;
+    end(e);
+  }, { passive: false });
+  el.addEventListener('touchcancel', () => { if (activeMode === 'touch') reset(); });
+
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || (e.button && e.button !== 0)) return;
+    start('pointer', e.clientX, e.clientY, e.target);
+  });
+  el.addEventListener('pointermove', e => {
+    if (activeMode !== 'pointer') return;
+    move(e.clientX, e.clientY);
+  });
+  el.addEventListener('pointerup', e => {
+    if (activeMode !== 'pointer') return;
+    end(e);
+  });
+  el.addEventListener('pointercancel', () => { if (activeMode === 'pointer') reset(); });
 }
 
 /* Hiển thị kết quả bắt chữ + chấm điểm + nút so giọng */
@@ -225,41 +312,65 @@ function bindInstall() {
 
 route('', v => {
   setTitle('Kiki');
+  v.classList.add('home-view');
+  onCleanup(() => v.classList.remove('home-view'));
   const due = SRS.due().length;
-  const todayN = Object.values(Store.today()).reduce((a, b) => a + b, 0);
+  const todayN = Store.dayTotal();
+  const goal = Store.dailyGoal();
+  const pct = Math.min(100, Math.round(100 * todayN / goal));
+  const streak = Store.streak();
+  const week = Store.weekStats(7);
+  const maxBar = Math.max(goal, ...week.map(d => d.count), 1);
+  const goalLineBottom = 14 + Math.round(28 * goal / maxBar);
   const hr = new Date().getHours();
-  const greet = hr < 11 ? 'おはようございます · Good morning' : hr < 18 ? 'こんにちは · Good afternoon' : 'こんばんは · Good evening';
+  const greet = hr < 11 ? 'Chào buổi sáng' : hr < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   v.innerHTML = `
-    <div class="card soft"><div class="big">${greet}</div>
-      <div class="muted">Mỗi ngày 10–15 phút: 1 lượt nghe nối âm · 1 lượt shadowing · 1 lượt chữ Nhật · ôn thẻ đến hạn.</div></div>
-    <div class="grid2">
-      <div class="card stat"><b>${Store.streak()}</b><small class="muted">ngày liên tiếp 🔥</small></div>
-      <div class="card stat"><b>${todayN}</b><small class="muted">lượt luyện hôm nay</small></div>
+    <div class="card soft home-hero">
+      <div class="row between">
+        <div class="home-greet">${greet}</div>
+        <span class="pill">🔥 <b>${streak}</b> ngày</span>
+      </div>
+      <div class="row between" style="margin-top:4px;font-size:.86rem">
+        <span class="muted">Mục tiêu hôm nay</span>
+        <span><b>${todayN}/${goal}</b> lượt</span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill${todayN >= goal ? ' done' : ''}" style="width:${pct}%"></div></div>
+      <div class="week-chart" aria-label="Hoạt động 7 ngày gần nhất">
+        <div class="week-goal" style="bottom:${goalLineBottom}px" title="Mục tiêu: ${goal} lượt"></div>
+        ${week.map(d => {
+          const h = d.count > 0 ? Math.max(10, Math.round(100 * d.count / maxBar)) : 0;
+          const cls = d.met ? ' met' : d.count > 0 ? ' active' : '';
+          return `<div class="wcol${d.isToday ? ' today' : ''}" title="${esc(d.shortDate)}: ${d.count}/${d.goal}">
+            <span class="wcnt">${d.count}</span>
+            <div class="wbar"><div class="wbar-fill${cls}" style="height:${h}%"></div></div>
+            <span class="wlbl${d.isToday ? ' today' : ''}">${d.label}</span>
+          </div>`;
+        }).join('')}
+      </div>
     </div>
-    <a class="card row between" href="#/review" style="color:inherit">
-      <div><b>🧠 Ôn tập ngắt quãng</b><br><small class="muted">${due ? due + ' thẻ đến hạn' : 'Không có thẻ đến hạn'} · tổng ${SRS.count()} thẻ</small></div>
-      <span class="btn sm ${due ? 'primary' : ''}">Ôn ngay</span></a>
-    <a class="card row between" href="#/listen-auto" style="color:inherit">
-      <div><b>🎧 Nghe thụ động (Anh & Nhật)</b><br><small class="muted">Tự đọc lần lượt · rảnh tay lúc đi đường</small></div>
-      <span class="btn sm">Mở</span></a>
-    <a class="card row between" href="#/my-vocab" style="color:inherit">
-      <div><b>📓 Sổ tay từ của tôi</b><br><small class="muted">${(Store.data.myVocab || []).length} từ đã lưu · dán danh sách học Flashcard</small></div>
-      <span class="btn sm">Mở</span></a>
-    ${androidTip()}
-    <h2>ENG thực chiến</h2>
-    <div class="grid2">
-      ${tile('#/en/listen', '👂', 'Giải mã nghe', 'Nghe nối âm, nuốt âm')}
-      ${tile('#/en/shadow', '🗣️', 'Shadowing', 'Đọc đuổi & so giọng')}
-      ${tile('#/en/reflex', '⚡', 'Phản xạ 5 giây', 'Nói không cần dịch')}
-      ${tile('#/ai', '🤖', 'AI đối đáp', 'Role-play bằng giọng nói')}
+    <a class="card row between home-srs" href="#/review" style="color:inherit">
+      <div style="min-width:0"><b>🧠 Ôn tập ngắt quãng</b><br><small class="muted">${due ? due + ' thẻ đến hạn' : 'Không có thẻ đến hạn'} · tổng ${SRS.count()} thẻ</small></div>
+      <span class="btn sm ${due ? 'primary' : ''}">Ôn ngay</span>
+    </a>
+    <div class="grid2 home-quick">
+      ${tile('#/listen-auto', '🎧', 'Nghe thụ động', 'Anh & Nhật · rảnh tay', 'compact')}
+      ${tile('#/my-vocab', '📓', 'Sổ tay của tôi', `${(Store.data.myVocab || []).length} từ · Flashcard`, 'compact')}
     </div>
-    <h2>Tiếng Nhật từ số 0</h2>
-    <div class="grid2">
-      ${tile('#/ja/kana', 'あ', 'Bảng chữ cái', 'Hiragana · Katakana')}
-      ${tile('#/ja/quiz', '🎯', 'Quiz phản xạ', 'Nhận mặt chữ 2–3 giây')}
-      ${tile('#/ja/pairs', '👂', 'Trường âm & っ', 'obasan / obaasan')}
-      ${tile('#/ja/phrases', '💬', 'Mẫu câu sống còn', 'Công sở & đời sống')}
-    </div>`;
+    <h2 class="home-h2">ENG thực chiến</h2>
+    <div class="grid2 home-grid">
+      ${tile('#/en/listen', '👂', 'Giải mã nghe', 'Nghe nối âm, nuốt âm', 'compact')}
+      ${tile('#/en/shadow', '🗣️', 'Shadowing', 'Đọc đuổi & so giọng', 'compact')}
+      ${tile('#/en/reflex', '⚡', 'Phản xạ 5 giây', 'Nói không cần dịch', 'compact')}
+      ${tile('#/ai', '🤖', 'AI đối đáp', 'Role-play giọng nói', 'compact')}
+    </div>
+    <h2 class="home-h2">Tiếng Nhật từ số 0</h2>
+    <div class="grid2 home-grid">
+      ${tile('#/ja/kana', 'あ', 'Bảng chữ cái', 'Hiragana · Katakana', 'compact')}
+      ${tile('#/ja/quiz', '🎯', 'Quiz phản xạ', 'Nhận chữ 2–3 giây', 'compact')}
+      ${tile('#/ja/pairs', '👂', 'Trường âm & っ', 'obasan / obaasan', 'compact')}
+      ${tile('#/ja/phrases', '💬', 'Mẫu câu sống còn', 'Công sở & đời sống', 'compact')}
+    </div>
+    ${androidTip()}`;
   const hb = $('#hideTip'); if (hb) hb.onclick = () => { Store.set('hideTip', true); $('#tip').remove(); };
   checkVoices($('#voiceWarn'));
   bindInstall();
@@ -959,6 +1070,9 @@ route('ja/vocab', (v, p) => {
   let mode = p.m === 'list' ? 'list' : 'card';
   let topic = p.t || 'all', dir = 'ja2vi', query = '';
   let deck = [], idx = 0, flipped = false;
+  let slideDir = '', justFlipped = false, lastSwipedAt = 0, drawCleanups = [];
+  const flushDrawCleanups = () => { drawCleanups.splice(0).forEach(fn => { try { fn(); } catch (_) { } }); };
+  onCleanup(flushDrawCleanups);
   const topics = [{ id: 'all', name: 'Tất cả' }, ...D.vocab.topics];
   const buildDeck = () => {
     const all = D.vocab.words;
@@ -968,6 +1082,9 @@ route('ja/vocab', (v, p) => {
   buildDeck();
 
   function draw() {
+    flushDrawCleanups();
+    const cardAnim = justFlipped ? ' fc-flip' : slideDir === 'next' ? ' fc-in-next' : slideDir === 'prev' ? ' fc-in-prev' : '';
+    justFlipped = false; slideDir = '';
     const d = Store.settings.jaDisplay || 0;
     const MODES = ['Mới học', 'Quen chữ', 'Thử thách'];
     const meanHtml = x => `${x.en ? `<span class="pill">EN</span> ${esc(x.en)} · ` : ''}<span class="pill">VI</span> ${esc(x.vi)}`;
@@ -991,33 +1108,51 @@ route('ja/vocab', (v, p) => {
           <div class="seg" style="flex:1"><button data-dir="ja2vi" class="${dir === 'ja2vi' ? 'on' : ''}">🇯🇵 → 🇻🇳</button><button data-dir="vi2ja" class="${dir === 'vi2ja' ? 'on' : ''}">🇻🇳 → 🇯🇵</button></div>
           <div class="seg" style="flex:1">${MODES.map((m, i) => `<button data-d="${i}" class="${d === i ? 'on' : ''}">${m}</button>`).join('')}</div>
         </div>
-        <div class="card center" id="fcard" style="min-height:220px;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
+        <div class="card center flashcard${cardAnim}" id="fcard" style="min-height:220px;display:flex;flex-direction:column;justify-content:center">
           <div class="row between" style="margin-bottom:8px"><span class="pill">Thẻ ${idx + 1}/${deck.length}</span>${srsBtn(k)}</div>
           ${front}
-          ${flipped ? `<div style="margin-top:12px">${back}</div>
+          <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" id="fcMic" aria-label="Đọc thử">🎙 Đọc thử</button></div>
+          <div class="interim" id="fcMic-i"></div>
+          <div id="fcMicRes"></div>
+          ${flipped ? `<div class="fc-back" style="margin-top:12px">${back}</div>
             <p class="muted" style="margin:.6rem 0 .4rem"><small>Đánh giá để xếp lịch ôn tập (SRS):</small></p>
             <div class="grid2">
               <button class="btn bad" data-q="0">Quên · ${SRS.label(k, 0)}</button>
               <button class="btn" data-q="1">Khó · ${SRS.label(k, 1)}</button>
               <button class="btn primary" data-q="2">Được · ${SRS.label(k, 2)}</button>
               <button class="btn ok" data-q="3">Dễ · ${SRS.label(k, 3)}</button>
-            </div>` : '<p class="muted" style="margin:16px 0 0"><small>👆 Chạm vào thẻ để lật xem đáp án</small></p>'}
+            </div>` : '<p class="muted" style="margin:16px 0 0"><small>👆 Chạm để lật · 👆 Vuốt trái/phải đổi thẻ</small></p>'}
         </div>
         <div class="row"><button class="btn" id="prev">‹ Trước</button><button class="btn ghost" id="shuf">🔀 Trộn</button><span class="spacer"></span><button class="btn" id="next">Bỏ qua ›</button></div>`;
 
       if (dir === 'ja2vi' && !flipped) Speech.speak(f.plain, JA, 0.9);
-      $('#fcard').onclick = e => {
-        if (e.target.closest('button, a, rt')) return;
-        flipped = !flipped; draw();
+      const goPrev = () => { slideDir = 'prev'; idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); };
+      const goNext = () => { slideDir = 'next'; idx = (idx + 1) % deck.length; flipped = false; draw(); };
+      const cardEl = $('#fcard');
+      cardEl.onclick = e => {
+        if (e.target.closest('button, a, rt') || Date.now() - lastSwipedAt < 300) return;
+        flipped = !flipped; justFlipped = true; draw();
         if (flipped && dir === 'vi2ja') Speech.speak(f.plain, JA, 0.9);
       };
-      $('#prev').onclick = () => { idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); };
-      $('#next').onclick = () => { idx = (idx + 1) % deck.length; flipped = false; draw(); };
+      bindSwipe(cardEl, { onLeft: goNext, onRight: goPrev, onCommit: () => { lastSwipedAt = Date.now(); } });
+      bindMic($('#fcMic'), {
+        lang: JA,
+        interimEl: $('#fcMic-i'),
+        onRegisterCleanup: fn => drawCleanups.push(fn),
+        onResult: res => {
+          const box = $('#fcMicRes');
+          if (!box || !document.body.contains(box)) return;
+          box.innerHTML = resultHtml(res, [f.plain, f.kana], JA, f.plain).html;
+          if (res.text || res.url) Store.log('vocab');
+        }
+      });
+      $('#prev').onclick = goPrev;
+      $('#next').onclick = goNext;
       $('#shuf').onclick = () => { buildDeck(); draw(); };
       $$('[data-dir]', v).forEach(b => b.onclick = () => { dir = b.dataset.dir; flipped = false; draw(); });
       $$('[data-q]', v).forEach(b => b.onclick = () => {
         SRS.rate(k, +b.dataset.q); Store.log('vocab');
-        idx = (idx + 1) % deck.length; flipped = false; draw();
+        slideDir = 'next'; idx = (idx + 1) % deck.length; flipped = false; draw();
       });
     } else {
       const q = query.trim().toLowerCase();
@@ -1113,20 +1248,179 @@ async function fillMissingIpa(items, onDone) {
   if (changed) { Store.save(); onDone && onDone(); }
 }
 
+const ARPABET_IPA = {
+  AA: 'ɑ', AE: 'æ', AH: 'ʌ', AH0: 'ə', AO: 'ɔ', AW: 'aʊ', AY: 'aɪ',
+  EH: 'ɛ', ER: 'ɝ', ER0: 'ɚ', EY: 'eɪ', IH: 'ɪ', IY: 'i', OW: 'oʊ', OY: 'ɔɪ', UH: 'ʊ', UW: 'u',
+  B: 'b', CH: 'tʃ', D: 'd', DH: 'ð', F: 'f', G: 'ɡ', HH: 'h', JH: 'dʒ',
+  K: 'k', L: 'l', M: 'm', N: 'n', NG: 'ŋ', P: 'p', R: 'r', S: 's',
+  SH: 'ʃ', T: 't', TH: 'θ', V: 'v', W: 'w', Y: 'j', Z: 'z', ZH: 'ʒ'
+};
+function arpabetToIpa(pron) {
+  const toks = String(pron || '').trim().split(/\s+/).filter(Boolean);
+  if (!toks.length) return '';
+  let out = '';
+  for (const tok of toks) {
+    const m = tok.match(/^([A-Z]+)([012])?$/);
+    if (!m) continue;
+    const [, base, stress] = m;
+    const sym = (stress === '0' && ARPABET_IPA[base + '0']) || ARPABET_IPA[base];
+    if (!sym) continue;
+    if (stress === '1') out += 'ˈ';
+    else if (stress === '2') out += 'ˌ';
+    out += sym;
+  }
+  return out ? `/${out}/` : '';
+}
+async function lookupIpa(item) {
+  if (!item || !item.word) return '';
+  const lang = item.lang === 'ja' ? 'ja' : 'en';
+  if (lang === 'en') {
+    const clean = String(item.word).split('/')[0].replace(/^to\s+/i, '').trim();
+    if (!clean) return '';
+    const single = !/\s/.test(clean);
+    if (single) {
+      const us = await fetchUsIpa(clean);
+      if (us) return us;
+    }
+    if (!navigator.onLine) return '';
+    if (single) {
+      try {
+        const res = await fetch('https://api.datamuse.com/words?sp=' + encodeURIComponent(clean.toLowerCase()) + '&md=r&max=1');
+        if (res.ok) {
+          const arr = await res.json();
+          const hit = arr && arr[0];
+          if (hit && String(hit.word || '').toLowerCase() === clean.toLowerCase()) {
+            const pTag = (hit.tags || []).find(t => t.startsWith('pron:'));
+            if (pTag) {
+              const ipa = arpabetToIpa(pTag.slice(5));
+              if (ipa) return ipa;
+            }
+          }
+        }
+      } catch (_) { }
+    }
+    if (typeof AI !== 'undefined' && AI.ready()) {
+      try {
+        const res = await AI.chatJSON([{ role: 'user', content: `Give the US English IPA transcription for "${clean}". Respond ONLY with JSON: {"ipa":"/US IPA/"}` }]);
+        const ipa = String((res && res.ipa) || '').trim();
+        if (ipa) return ipa;
+      } catch (_) { }
+    }
+    return '';
+  }
+  if (navigator.onLine && typeof AI !== 'undefined' && AI.ready()) {
+    try {
+      const res = await AI.chatJSON([{ role: 'user', content: `Give the reading (hiragana / romaji or IPA) for Japanese "${String(item.word).trim()}". Respond ONLY with JSON: {"ipa":"<reading>"}` }]);
+      const ipa = String((res && res.ipa) || '').trim();
+      if (ipa) return ipa;
+    } catch (_) { }
+  }
+  return '';
+}
+
 route('my-vocab', (v, p) => {
   setTitle('📓 Sổ tay từ của tôi', '#/');
   let mode = p.m || ((Store.data.myVocab || []).length ? 'list' : 'add');
-  let filter = 'all', dir = 'src2vi', query = '', addLang = 'en', addTag = '';
+  let filter = 'all', tagFilter = 'all', dir = 'src2vi', query = '', addLang = 'en', addTag = '';
   let deck = [], idx = 0, flipped = false;
+  let slideDir = '', justFlipped = false, lastSwipedAt = 0, drawCleanups = [];
+  const flushDrawCleanups = () => { drawCleanups.splice(0).forEach(fn => { try { fn(); } catch (_) { } }); };
   const allWords = () => Store.data.myVocab || (Store.data.myVocab = []);
+  const availableTags = () => {
+    const seen = new Set();
+    for (const x of allWords()) {
+      if (filter !== 'all' && x.lang !== filter) continue;
+      const t = (x.tag || '').trim();
+      if (t) seen.add(t);
+    }
+    return [...seen];
+  };
+  const syncTagFilter = () => {
+    const tags = availableTags();
+    if (tagFilter !== 'all' && !tags.includes(tagFilter)) tagFilter = 'all';
+    return tags;
+  };
+  const matchesFilter = x =>
+    (filter === 'all' || x.lang === filter) &&
+    (tagFilter === 'all' || (x.tag || '').trim() === tagFilter);
   const buildDeck = () => {
-    const src = allWords().filter(x => filter === 'all' || x.lang === filter);
-    deck = shuffle(src); idx = 0; flipped = false;
+    syncTagFilter();
+    deck = shuffle(allWords().filter(matchesFilter));
+    idx = 0; flipped = false;
   };
   buildDeck();
+  onCleanup(() => { flushDrawCleanups(); const m = $('#mvEditModal'); if (m) m.remove(); });
+
+  function openEditModal(it) {
+    const old = $('#mvEditModal'); if (old) old.remove();
+    const modal = document.createElement('div');
+    modal.id = 'mvEditModal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `<div class="modal card" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+      <h3 id="edTitle">✏️ Sửa từ vựng</h3>
+      <label class="f" for="edLang">Ngôn ngữ</label>
+      <select id="edLang">
+        <option value="en" ${it.lang === 'en' ? 'selected' : ''}>🇬🇧 Tiếng Anh</option>
+        <option value="ja" ${it.lang === 'ja' ? 'selected' : ''}>🇯🇵 Tiếng Nhật</option>
+      </select>
+      <label class="f" for="edWord">Từ vựng</label>
+      <input type="text" id="edWord" value="${esc(it.word)}" required>
+      <label class="f" for="edIpa">Phiên âm / IPA</label>
+      <div class="row">
+        <input type="text" id="edIpa" value="${esc(it.ipa || '')}" placeholder="/.../">
+        <button type="button" class="btn sm" id="edFetchIpa">🔤 Tra IPA</button>
+      </div>
+      <label class="f" for="edVi">Nghĩa tiếng Việt</label>
+      <input type="text" id="edVi" value="${esc(it.vi)}" required>
+      <label class="f" for="edTag">Nhóm / Tag</label>
+      <input type="text" id="edTag" value="${esc(it.tag || '')}" placeholder="VD: Đọc sách, Công việc...">
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn" id="edCancel">Hủy</button>
+        <button type="button" class="btn primary" id="edSave">💾 Lưu</button>
+      </div>
+    </div>`;
+    v.appendChild(modal);
+    const close = () => modal.remove();
+    modal.onclick = e => { if (e.target === modal) close(); };
+    $('#edCancel', modal).onclick = close;
+    const fetchBtn = $('#edFetchIpa', modal);
+    fetchBtn.onclick = async () => {
+      const word = $('#edWord', modal).value.trim();
+      if (!word) return toast('Vui lòng nhập từ trước');
+      const lang = $('#edLang', modal).value === 'ja' ? 'ja' : 'en';
+      const orig = fetchBtn.textContent;
+      fetchBtn.disabled = true; fetchBtn.textContent = '⏳ Đang tra…';
+      const ipa = await lookupIpa({ lang, word });
+      if (!document.body.contains(modal)) return;
+      fetchBtn.disabled = false; fetchBtn.textContent = orig;
+      if (ipa) { $('#edIpa', modal).value = ipa; toast('✅ Đã tra IPA: ' + ipa); }
+      else toast(navigator.onLine ? 'Không tìm thấy IPA — hãy nhập tay' : 'Đang offline — cần mạng để tra IPA hoặc nhập tay');
+    };
+    $('#edSave', modal).onclick = () => {
+      const word = $('#edWord', modal).value.trim();
+      const vi = $('#edVi', modal).value.trim();
+      if (!word || !vi) return toast('Vui lòng nhập từ và nghĩa');
+      it.lang = $('#edLang', modal).value === 'ja' ? 'ja' : 'en';
+      it.word = word;
+      it.ipa = $('#edIpa', modal).value.trim();
+      it.vi = vi;
+      it.tag = $('#edTag', modal).value.trim();
+      Store.save();
+      buildDeck();
+      close();
+      draw();
+      toast('✅ Đã cập nhật từ');
+    };
+  }
 
   function draw() {
+    flushDrawCleanups();
+    const cardAnim = justFlipped ? ' fc-flip' : slideDir === 'next' ? ' fc-in-next' : slideDir === 'prev' ? ' fc-in-prev' : '';
+    justFlipped = false; slideDir = '';
+    const keepFocus = document.activeElement && document.activeElement.id === 'mvq';
     const words = allWords();
+    const tags = syncTagFilter();
+    const tagBar = tags.length ? chips([{ id: 'all', name: 'Tất cả' }, ...tags.map(t => ({ id: t, name: t }))], tagFilter, 'data-mvtag') : '';
     const tabs = `<div class="seg" style="margin-bottom:8px">
       <button data-m="list" class="${mode === 'list' ? 'on' : ''}">📋 Danh sách (${words.length})</button>
       <button data-m="card" class="${mode === 'card' ? 'on' : ''}">🃏 Flashcard</button>
@@ -1171,7 +1465,13 @@ route('my-vocab', (v, p) => {
       };
     } else if (mode === 'card') {
       if (!deck.length) {
-        v.innerHTML = `${tabs}<div class="card center"><p class="muted">Chưa có từ nào trong nhóm này.</p><button class="btn primary" data-m="add">➕ Thêm từ ngay</button></div>`;
+        v.innerHTML = `${tabs}
+          <div class="row between" style="margin-bottom:6px">
+            <div class="seg" style="flex:1"><button data-f="all" class="${filter === 'all' ? 'on' : ''}">Tất cả</button><button data-f="en" class="${filter === 'en' ? 'on' : ''}">EN</button><button data-f="ja" class="${filter === 'ja' ? 'on' : ''}">JA</button></div>
+            <div class="seg" style="flex:1"><button data-dir="src2vi" class="${dir === 'src2vi' ? 'on' : ''}">Từ → VI</button><button data-dir="vi2src" class="${dir === 'vi2src' ? 'on' : ''}">VI → Từ</button></div>
+          </div>
+          ${tagBar}
+          <div class="card center"><p class="muted">Chưa có từ nào trong nhóm này.</p><button class="btn primary" data-m="add">➕ Thêm từ ngay</button></div>`;
       } else {
         const it = deck[idx % deck.length], L = it.lang === 'ja' ? JA : EN(), k = 'mv:' + it.id;
         const front = dir === 'src2vi'
@@ -1189,52 +1489,102 @@ route('my-vocab', (v, p) => {
             <div class="seg" style="flex:1"><button data-f="all" class="${filter === 'all' ? 'on' : ''}">Tất cả</button><button data-f="en" class="${filter === 'en' ? 'on' : ''}">EN</button><button data-f="ja" class="${filter === 'ja' ? 'on' : ''}">JA</button></div>
             <div class="seg" style="flex:1"><button data-dir="src2vi" class="${dir === 'src2vi' ? 'on' : ''}">Từ → VI</button><button data-dir="vi2src" class="${dir === 'vi2src' ? 'on' : ''}">VI → Từ</button></div>
           </div>
-          <div class="card center" id="mvCard" style="min-height:210px;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
+          ${tagBar}
+          <div class="card center flashcard${cardAnim}" id="mvCard" style="min-height:210px;display:flex;flex-direction:column;justify-content:center">
             <div class="row between" style="margin-bottom:8px"><span class="pill">Thẻ ${(idx % deck.length) + 1}/${deck.length}${it.tag ? ' · ' + esc(it.tag) : ''}</span>${srsBtn(k)}</div>
             ${front}
-            ${flipped ? `<div style="margin-top:12px">${back}</div>
+            <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" id="fcMic" aria-label="Đọc thử">🎙 Đọc thử</button></div>
+            <div class="interim" id="fcMic-i"></div>
+            <div id="fcMicRes"></div>
+            ${flipped ? `<div class="fc-back" style="margin-top:12px">${back}</div>
               <div class="grid2" style="margin-top:10px">
                 <button class="btn bad" data-q="0">Quên · ${SRS.label(k, 0)}</button>
                 <button class="btn" data-q="1">Khó · ${SRS.label(k, 1)}</button>
                 <button class="btn primary" data-q="2">Được · ${SRS.label(k, 2)}</button>
                 <button class="btn ok" data-q="3">Dễ · ${SRS.label(k, 3)}</button>
-              </div>` : '<p class="muted" style="margin:16px 0 0"><small>👆 Chạm vào thẻ để lật xem đáp án</small></p>'}
+              </div>` : '<p class="muted" style="margin:16px 0 0"><small>👆 Chạm để lật · 👆 Vuốt trái/phải đổi thẻ</small></p>'}
           </div>
           <div class="row"><button class="btn" id="prev">‹ Trước</button><button class="btn ghost" id="shuf">🔀 Trộn</button><span class="spacer"></span><button class="btn" id="next">Bỏ qua ›</button></div>`;
         if (dir === 'src2vi' && !flipped) Speech.speak(it.word, L, 1);
-        $('#mvCard').onclick = e => {
-          if (e.target.closest('button, a')) return;
-          flipped = !flipped; draw();
+        const goPrev = () => { slideDir = 'prev'; idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); };
+        const goNext = () => { slideDir = 'next'; idx = (idx + 1) % deck.length; flipped = false; draw(); };
+        const mvCardEl = $('#mvCard');
+        mvCardEl.onclick = e => {
+          if (e.target.closest('button, a, rt') || Date.now() - lastSwipedAt < 300) return;
+          flipped = !flipped; justFlipped = true; draw();
           if (flipped && dir === 'vi2src') Speech.speak(it.word, L, 1);
         };
-        $('#prev').onclick = () => { idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); };
-        $('#next').onclick = () => { idx = (idx + 1) % deck.length; flipped = false; draw(); };
+        bindSwipe(mvCardEl, { onLeft: goNext, onRight: goPrev, onCommit: () => { lastSwipedAt = Date.now(); } });
+        bindMic($('#fcMic'), {
+          lang: L,
+          interimEl: $('#fcMic-i'),
+          onRegisterCleanup: fn => drawCleanups.push(fn),
+          onResult: res => {
+            const box = $('#fcMicRes');
+            if (!box || !document.body.contains(box)) return;
+            box.innerHTML = resultHtml(res, [it.word], L, it.word).html;
+            if (res.text || res.url) Store.log('vocab');
+          }
+        });
+        $('#prev').onclick = goPrev;
+        $('#next').onclick = goNext;
         $('#shuf').onclick = () => { buildDeck(); draw(); };
-        $$('[data-dir]', v).forEach(b => b.onclick = () => { dir = b.dataset.dir; flipped = false; draw(); });
-        $$('[data-q]', v).forEach(b => b.onclick = () => { SRS.rate(k, +b.dataset.q); Store.log('vocab'); idx = (idx + 1) % deck.length; flipped = false; draw(); });
+        $$('[data-q]', v).forEach(b => b.onclick = () => { SRS.rate(k, +b.dataset.q); Store.log('vocab'); slideDir = 'next'; idx = (idx + 1) % deck.length; flipped = false; draw(); });
       }
+      $$('[data-dir]', v).forEach(b => b.onclick = () => { dir = b.dataset.dir; flipped = false; draw(); });
     } else {
       const q = query.trim().toLowerCase();
-      const list = words.filter(x => (filter === 'all' || x.lang === filter) && (!q || x.word.toLowerCase().includes(q) || x.vi.toLowerCase().includes(q) || (x.tag || '').toLowerCase().includes(q)));
+      const list = words.filter(x => matchesFilter(x) && (!q || x.word.toLowerCase().includes(q) || x.vi.toLowerCase().includes(q) || (x.tag || '').toLowerCase().includes(q) || (x.ipa || '').toLowerCase().includes(q)));
       v.innerHTML = `${tabs}
         <div class="seg" style="margin-bottom:8px"><button data-f="all" class="${filter === 'all' ? 'on' : ''}">Tất cả</button><button data-f="en" class="${filter === 'en' ? 'on' : ''}">🇬🇧 Tiếng Anh</button><button data-f="ja" class="${filter === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật</button></div>
+        ${tagBar}
         <input type="search" id="mvq" value="${esc(query)}" placeholder="Tìm từ trong sổ tay…" style="margin-bottom:8px">
         ${list.map(x => {
         const L = x.lang === 'ja' ? JA : EN(), k = 'mv:' + x.id;
         return `<div class="card">
             <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
-              <div style="flex:1;min-width:0">
+              <div style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere">
                 <div class="${x.lang === 'ja' ? 'jp' : 'en-text'}" style="font-size:1.15rem">${esc(x.word)}</div>
                 ${x.ipa ? `<div class="romaji" style="font-size:.9rem">${esc(x.ipa)}</div>` : ''}
                 ${x.tag ? `<span class="pill" style="margin-top:2px">${esc(x.tag)}</span>` : ''}
               </div>
-              <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(x.word, L, 1, '🔊')}${srsBtn(k)}<button class="btn sm ghost" data-del="${x.id}" aria-label="Xóa">🗑</button></div>
+              <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(x.word, L, 1, '🔊')}${srsBtn(k)}</div>
             </div>
-            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">🇻🇳 ${esc(x.vi)}</div>
+            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);overflow-wrap:anywhere">🇻🇳 ${esc(x.vi)}</div>
+            <div class="mv-actions">
+              ${!(x.ipa || '').trim() ? `<button class="btn sm" data-ipa="${esc(x.id)}">🔤 Tra IPA</button>` : ''}
+              <button class="btn sm" data-edit="${esc(x.id)}">✏️ Sửa</button>
+              <button class="btn sm ghost" data-del="${esc(x.id)}" aria-label="Xóa">🗑</button>
+            </div>
           </div>`;
       }).join('') || '<div class="card center"><p class="muted">Chưa có từ nào. Bấm <b>➕ Thêm từ</b> để dán danh sách của bạn!</p></div>'}`;
       const mvq = $('#mvq');
-      if (mvq) { mvq.oninput = e => { query = e.target.value; draw(); }; mvq.focus(); mvq.setSelectionRange(query.length, query.length); }
+      if (mvq) {
+        mvq.oninput = e => { query = e.target.value; draw(); };
+        if (keepFocus) { mvq.focus(); mvq.setSelectionRange(query.length, query.length); }
+      }
+      $$('[data-ipa]', v).forEach(b => b.onclick = async () => {
+        const it = words.find(x => x.id === b.dataset.ipa);
+        if (!it) return;
+        const orig = b.textContent;
+        b.disabled = true; b.textContent = '⏳ Đang tra…';
+        const ipa = await lookupIpa(it);
+        if (!document.body.contains(b)) return;
+        if (ipa) {
+          it.ipa = ipa;
+          Store.save();
+          buildDeck();
+          draw();
+          toast('✅ Đã cập nhật IPA: ' + ipa);
+        } else {
+          b.disabled = false; b.textContent = orig;
+          toast(navigator.onLine ? 'Không tìm thấy IPA — hãy dùng ✏️ Sửa để nhập tay' : 'Đang offline — cần mạng để tra IPA hoặc dùng ✏️ Sửa');
+        }
+      });
+      $$('[data-edit]', v).forEach(b => b.onclick = () => {
+        const it = words.find(x => x.id === b.dataset.edit);
+        if (it) openEditModal(it);
+      });
       $$('[data-del]', v).forEach(b => b.onclick = () => {
         const id = b.dataset.del;
         Store.data.myVocab = words.filter(x => x.id !== id);
@@ -1243,6 +1593,7 @@ route('my-vocab', (v, p) => {
     }
     $$('[data-m]', v).forEach(b => b.onclick = () => { mode = b.dataset.m; if (mode === 'card') buildDeck(); draw(); });
     $$('[data-f]', v).forEach(b => b.onclick = () => { filter = b.dataset.f; buildDeck(); draw(); });
+    $$('[data-mvtag]', v).forEach(b => b.onclick = () => { tagFilter = b.dataset.mvtag; buildDeck(); draw(); });
   }
   draw();
 });
@@ -1258,6 +1609,7 @@ route('listen-auto', v => {
     { id: 'enR', name: '🇬🇧 Anh · Phản xạ' },
     { id: 'jaP', name: '🇯🇵 Nhật · Mẫu câu' },
     { id: 'jaV', name: '🇯🇵 Nhật · Từ vựng N5' },
+    { id: 'mv', name: '📓 Sổ tay của tôi' },
     { id: 'srs', name: '🧠 Thẻ đang ôn (SRS)' }
   ];
   let src = 'enS', playing = false, idx = 0, list = [];
@@ -1304,11 +1656,13 @@ route('listen-auto', v => {
     else if (src === 'enR') raw = enItems('reflex').map(x => ({ lang: EN(), text: x.casual, vi: x.vi, sub: x.formal }));
     else if (src === 'jaP') raw = jaPhrases().map(x => { const f = furi(x.f); return { lang: JA, text: f.plain, html: f.html, sub: x.r, vi: x.vi }; });
     else if (src === 'jaV') raw = D.vocab.words.map(x => { const f = furi(x.f); return { lang: JA, text: f.plain, html: f.html, sub: x.r, vi: x.vi }; });
+    else if (src === 'mv') raw = (Store.data.myVocab || []).map(x => ({ lang: x.lang === 'ja' ? JA : EN(), text: x.word, sub: [x.ipa, x.tag].filter(Boolean).join(' · '), vi: x.vi }));
     else if (src === 'srs') {
       raw = Object.keys(Store.data.srs).map(k => {
         const type = k.split(':')[0], it = findItem(k); if (!it) return null;
         if (type === 'enR') return { lang: EN(), text: it.casual, vi: it.vi };
         if (type === 'enL' || type === 'enS') return { lang: EN(), text: it.text, vi: it.vi };
+        if (type === 'mv') return { lang: it.lang === 'ja' ? JA : EN(), text: it.word, sub: it.ipa || '', vi: it.vi };
         const f = furi(it.f); return { lang: JA, text: f.plain, html: f.html, sub: it.r, vi: it.vi };
       }).filter(Boolean);
     }
@@ -1687,6 +2041,7 @@ route('ai/chat', v => {
 route('settings', v => {
   setTitle('Cài đặt');
   const s = Store.settings;
+  const goal = Store.dailyGoal();
   const seg = (key, opts) => `<div class="seg">${opts.map(([val, name]) => `<button data-set="${key}" data-val="${esc(val)}" class="${String(s[key]) === String(val) ? 'on' : ''}">${name}</button>`).join('')}</div>`;
   const voiceSel = (key, prefix) => {
     const vs = Speech.voicesFor(prefix);
@@ -1719,6 +2074,12 @@ route('settings', v => {
     </div>
 
     <div class="card"><h3>⏱ Luyện tập</h3>
+      <label class="f">Mục tiêu mỗi ngày: <span id="goalV">${goal}</span> lượt</label>
+      ${seg('dailyGoal', [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
+      <div class="row" style="margin-top:8px">
+        <label for="goalCustom" class="muted" style="font-size:.85rem">Tùy chỉnh (1–500):</label>
+        <input type="number" id="goalCustom" min="1" max="500" value="${goal}" style="width:100px;flex:none">
+      </div>
       <label class="f">Thời gian phản xạ (ENG)</label>${seg('reflexTime', [[5, '5 giây'], [8, '8 giây'], [10, '10 giây']])}
       <label class="f">Thời gian mỗi câu Quiz chữ Nhật</label>${seg('quizTime', [[0, 'Tắt'], [2, '2s'], [3, '3s'], [5, '5s']])}
     </div>
@@ -1756,7 +2117,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.0.19 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.1.0 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -1764,10 +2125,31 @@ route('settings', v => {
     if (/^\d+$/.test(val)) val = +val;
     Store.set(key, val);
     $$(`[data-set="${key}"]`, v).forEach(x => x.classList.toggle('on', x === b));
+    if (key === 'dailyGoal') {
+      const gv = $('#goalV', v); if (gv) gv.textContent = val;
+      const gc = $('#goalCustom', v); if (gc) gc.value = val;
+    }
     if (key === 'theme') applyTheme();
     if (key === 'provider') { $('#gemBox').hidden = val !== 'gemini'; $('#groqBox').hidden = val !== 'groq'; }
     if (key === 'enLang') render();
   });
+  const gc = $('#goalCustom', v);
+  if (gc) {
+    const applyGoal = commit => {
+      const raw = parseInt(gc.value, 10);
+      if (!Number.isFinite(raw)) return;
+      const val = Math.max(1, Math.min(500, raw));
+      if (commit && String(val) !== gc.value) gc.value = val;
+      Store.set('dailyGoal', val);
+      const gv = $('#goalV', v); if (gv) gv.textContent = val;
+      $$('[data-set="dailyGoal"]', v).forEach(x => x.classList.toggle('on', Number(x.dataset.val) === val));
+    };
+    gc.addEventListener('input', () => applyGoal(false));
+    gc.addEventListener('change', () => {
+      if (!gc.value.trim()) gc.value = Store.dailyGoal();
+      applyGoal(true);
+    });
+  }
   $$('[data-inp]', v).forEach(i => i.addEventListener('change', () => Store.set(i.dataset.inp, i.value.trim())));
   const drawDiag = () => {
     const el = $('#diag'); if (!el) return;
