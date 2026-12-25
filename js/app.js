@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* =========================================================
    app.js — Điều hướng, giao diện các module học
    ========================================================= */
@@ -728,7 +728,10 @@ route('lookup', v => {
           <button data-ll="ja" class="${lang === 'ja' ? 'on' : ''}">🇯🇵 Tiếng Nhật</button>
         </div>
         <textarea id="lkIn" rows="2" placeholder="${lang === 'ja' ? 'Dán từ hoặc câu tiếng Nhật cần phân tích…' : 'Dán từ, cụm từ hoặc câu tiếng Anh cần tra…'}">${esc(query)}</textarea>
-        <button class="btn primary block" id="lkGo" style="margin-top:8px" ${busy || !AI.ready() ? 'disabled' : ''}>${busy ? '⏳ Đang phân tích…' : '🔍 Phân tích ngay'}</button>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap;gap:8px">
+          <button class="btn" id="lkPaste" style="flex:1" ${busy ? 'disabled' : ''}>📋 Dán & tra</button>
+          <button class="btn primary" id="lkGo" style="flex:2" ${busy || !AI.ready() ? 'disabled' : ''}>${busy ? '⏳ Đang phân tích…' : '🔍 Phân tích ngay'}</button>
+        </div>
       </div>
       ${busy ? '<div class="spinner"></div>' : (result ? renderResult(result.data, result.lang) : '')}
       ${h.length ? `<h2>🕘 Lịch sử tra gần nhất (${h.length})</h2>
@@ -760,6 +763,17 @@ route('lookup', v => {
         Store.log('lookup'); Store.save();
       } catch (e) { toast('❌ ' + e.message, 5000); }
       busy = false; draw();
+    };
+    const ps = $('#lkPaste');
+    if (ps) ps.onclick = async () => {
+      let t = '';
+      try { t = ((await navigator.clipboard.readText()) || '').trim(); }
+      catch (_) { return toast('Không đọc được bộ nhớ tạm — hãy nhấn giữ ô nhập → Dán', 4000); }
+      if (!t) return toast('Bộ nhớ tạm đang trống — hãy Sao chép chữ trước');
+      query = t.slice(0, 300);
+      if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(query)) lang = 'ja';
+      draw();
+      const g = $('#lkGo'); if (g && AI.ready()) g.click();
     };
     const sv = $('#lkSave');
     if (sv && result) sv.onclick = () => saveToVocab(result.data, result.lang);
@@ -2468,7 +2482,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.1.3 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.1.4 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
