@@ -668,6 +668,13 @@ route('lookup', v => {
   setTitle('🔍 Tra & Phân tích nhanh', '#/');
   let lang = 'en', query = '', result = null, busy = false;
   const hist = () => Store.data.lookupHistory || (Store.data.lookupHistory = []);
+  let autoGo = false;
+  if (App.shareQ) {
+    query = App.shareQ; App.shareQ = null;
+    if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(query)) lang = 'ja';
+    autoGo = AI.ready();
+    toast('📲 Đã nhận chữ chia sẻ' + (autoGo ? ' — đang phân tích…' : ''));
+  }
 
   function saveToVocab(r, l) {
     const words = Store.data.myVocab || (Store.data.myVocab = []);
@@ -763,6 +770,7 @@ route('lookup', v => {
     });
   }
   draw();
+  if (autoGo) { autoGo = false; const g = $('#lkGo'); if (g) g.click(); }
 });
 
 /* ---------- Mini-game Điền trợ từ tiếng Nhật ---------- */
@@ -2399,7 +2407,7 @@ route('settings', v => {
       <label class="f">Nguồn giọng đọc</label>${seg('ttsMode', [['auto', 'Tự động'], ['device', 'Giọng máy'], ['online', 'Giọng online']])}
       <p class="muted"><small><b>Tự động</b>: máy có giọng ngôn ngữ đó thì dùng giọng máy (chạy offline), không có (vd tiếng Nhật trên máy Honor/Huawei) thì tự chuyển sang giọng online (cần mạng).</small></p>
       <label class="f">Tốc độ chung: <span id="rateV">${s.rate}x</span></label>
-      <input type="range" min="0.6" max="1.3" step="0.05" value="${s.rate}" id="rate">
+      <input type="range" min="0.6" max="1.6" step="0.05" value="${s.rate}" id="rate">
       <label class="f">Giọng tiếng Anh</label>${seg('enLang', [['en-US', '🇺🇸 Mỹ'], ['en-GB', '🇬🇧 Anh'], ['en-AU', '🇦🇺 Úc']])}
       <div style="margin-top:6px">${voiceSel('voiceEn', 'en')}</div>
       <div class="row" style="margin-top:6px">${sayBtn("Let me check on that and get back to you.", EN(), 1, '▶ Thử giọng Anh')}</div>
@@ -2460,7 +2468,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.1.2 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.1.3 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -2571,6 +2579,17 @@ window.addEventListener('offline', updateNet);
     return;
   }
   const lb = $('#lookupBtn'); if (lb) lb.onclick = () => { location.hash = '#/lookup'; };
+  // W6: nhận chữ được "Chia sẻ → Kiki" từ app khác (Mazii, trình duyệt, Facebook…)
+  try {
+    const sp = new URLSearchParams(location.search);
+    let sq = (sp.get('text') || sp.get('title') || sp.get('url') || '').trim();
+    if (sq) {
+      if (sp.get('text') && /^https?:\/\//.test(sq) && sp.get('title')) sq = sp.get('title').trim();
+      sq = sq.replace(/\s*https?:\/\/\S+\s*$/, '').trim().slice(0, 300);
+      if (sq) App.shareQ = sq;
+      history.replaceState(null, '', location.pathname + '#/lookup');
+    }
+  } catch (_) { }
   window.addEventListener('hashchange', render);
   render();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Sync.flush(); });

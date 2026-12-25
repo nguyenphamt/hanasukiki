@@ -60,18 +60,27 @@ const Speech = (() => {
     return out;
   }
   /* Giọng đọc online (Google Translate TTS) — dùng cho máy không có giọng Nhật/Việt */
+  const ONLINE_BOOST = 1.2;
   async function speakOnline(text, lang, rate) {
     stopAll();
     const my = gen;
     const tl = normLang(lang).split('-')[0];
     let ok = false;
-    for (const c of chunkText(text)) {
+    // Giọng Google gốc khá chậm → tăng nền 1.2x; tải trước mọi đoạn để không khựng giữa câu dài
+    const chunks = chunkText(text);
+    const auds = chunks.map(c => {
+      const a = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(c)}`);
+      a.preload = 'auto';
+      return a;
+    });
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i];
       if (my !== gen) return true;
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(c)}`;
       const played = await new Promise(resolve => {
-        const a = new Audio(url);
+        const a = auds[i];
         currentAudio = a;
-        a.playbackRate = Math.max(0.5, Math.min(2, rate * (Store.settings.rate || 1)));
+        a.preservesPitch = true;
+        a.playbackRate = Math.max(0.5, Math.min(2.5, rate * (Store.settings.rate || 1) * ONLINE_BOOST));
         let done = false;
         const fin = v => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
         a.onended = () => fin(true);
