@@ -74,6 +74,11 @@ function findItem(key) {
   if (type === 'ja') return jaPhrases().find(x => x.id === id);
   if (type === 'jv') return (D.vocab && D.vocab.words || []).find(x => x.id === id);
   if (type === 'mv') return (Store.data.myVocab || []).find(x => x.id === id);
+  if (type === 'gr') {
+    const [lid, pi, ei] = id.split('.');
+    const ls = (D.grammar && D.grammar.lessons || []).find(x => x.id === lid);
+    return ls && ls.points[+pi] && ls.points[+pi].examples[+ei] || null;
+  }
   return null;
 }
 
@@ -319,6 +324,9 @@ route('', v => {
   const goal = Store.dailyGoal();
   const pct = Math.min(100, Math.round(100 * todayN / goal));
   const streak = Store.streak();
+  const badge = streak >= 100 ? '👑 Mốc 100' : streak >= 30 ? '🏆 Mốc 30' : streak >= 7 ? '🏅 Mốc 7' : `🎯 Còn ${7 - streak} ngày đạt mốc 7`;
+  const grTotal = ((D.grammar && D.grammar.lessons) || []).length;
+  const grDone = Object.values(Store.data.grammarDone || {}).filter(Boolean).length;
   const week = Store.weekStats(7);
   const maxBar = Math.max(goal, ...week.map(d => d.count), 1);
   const goalLineBottom = 14 + Math.round(28 * goal / maxBar);
@@ -328,7 +336,7 @@ route('', v => {
     <div class="card soft home-hero">
       <div class="row between">
         <div class="home-greet">${greet}</div>
-        <span class="pill">🔥 <b>${streak}</b> ngày</span>
+        <div class="row" style="gap:6px"><span class="pill">🔥 <b>${streak}</b> ngày</span><span class="pill">${badge}</span></div>
       </div>
       <div class="row between" style="margin-top:4px;font-size:.86rem">
         <span class="muted">Mục tiêu hôm nay</span>
@@ -348,15 +356,17 @@ route('', v => {
         }).join('')}
       </div>
     </div>
-    <a class="card row between home-srs" href="#/review" style="color:inherit">
-      <div style="min-width:0"><b>🧠 Ôn tập ngắt quãng</b><br><small class="muted">${due ? due + ' thẻ đến hạn' : 'Không có thẻ đến hạn'} · tổng ${SRS.count()} thẻ</small></div>
-      <span class="btn sm ${due ? 'primary' : ''}">Ôn ngay</span>
+    <a class="card row between home-srs${due ? ' has-due' : ''}" href="#/review" style="color:inherit">
+      <div style="min-width:0"><b>${due ? `🔁 Ôn hôm nay (${due} thẻ)` : '✅ Đã ôn xong hôm nay'}</b><br><small class="muted">${due ? 'Gom mọi thẻ đến hạn (Anh · Nhật · Sổ tay)' : 'Không còn thẻ đến hạn'} · tổng ${SRS.count()} thẻ</small></div>
+      <span class="btn sm ${due ? 'primary' : ''}">${due ? 'Ôn ngay →' : 'Xem'}</span>
     </a>
     <div class="grid2 home-quick">
       ${tile('#/listen-auto', '🎧', 'Nghe thụ động', 'Anh & Nhật · rảnh tay', 'compact')}
+      ${tile('#/podcast', '🎙️', 'Podcast AI', 'Hội thoại từ từ bạn học', 'compact')}
       ${tile('#/my-vocab', '📓', 'Sổ tay của tôi', `${(Store.data.myVocab || []).length} từ · Flashcard`, 'compact')}
       ${tile('#/lookup', '🔍', 'Tra & Phân tích', 'Anh/Nhật · lưu 1 chạm', 'compact')}
-      ${tile('#/ja/grammar', '📘', 'Minna N5', `${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/10 bài ngữ pháp`, 'compact')}
+      ${tile('#/ja/grammar', '📘', 'Minna N5', `${grDone}/${grTotal} bài ngữ pháp`, 'compact')}
+      ${tile('#/vocab-quiz', '🎯', 'Quiz từ vựng', 'N5 & Sổ tay của tôi', 'compact')}
     </div>
     <h2 class="home-h2">ENG thực chiến</h2>
     <div class="grid2 home-grid">
@@ -590,7 +600,7 @@ route('ja', v => {
       ${tile('#/ja/quiz', '🎯', 'Chặng 1 · Quiz phản xạ', 'Chọn nhanh trong 2–3 giây, tự ưu tiên chữ hay sai.')}
       ${tile('#/ja/pairs', '👂', 'Chặng 2 · Trường âm & âm ngắt っ', 'obasan ≠ obaasan, kite ≠ kitte, byōin ≠ biyōin.')}
       ${tile('#/ja/vocab', '🃏', 'Chặng 2 · Từ vựng N5 & Flashcard', '120 từ cốt lõi theo chủ đề, lật thẻ Flashcard & đẩy vào lịch ôn SRS.')}
-      ${tile('#/ja/grammar', '📘', 'Chặng 2 · Ngữ pháp Minna N5 (Bài 1–10)', `Công thức ngắn + ví dụ nghe được + bẫy hay sai (${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/10 bài xong).`)}
+      ${tile('#/ja/grammar', '📘', `Chặng 2 · Ngữ pháp Minna N5 (Bài 1–${((D.grammar && D.grammar.lessons) || []).length})`, `Công thức ngắn + ví dụ nghe được + bẫy hay sai (${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/${((D.grammar && D.grammar.lessons) || []).length} bài xong).`)}
       ${tile('#/ja/particles', '🧩', 'Chặng 2 · Điền trợ từ (は・が・を・に・で)', '35 câu ngắn thực tế chọn đúng trợ từ kèm giải thích 1 dòng (100% offline).')}
       ${tile('#/vocab-quiz?src=n5', '🎯', 'Chặng 2 · Quiz trắc nghiệm từ vựng', '10 câu trắc nghiệm 4 đáp án (Từ vựng N5 hoặc Sổ tay của tôi).')}
       ${tile('#/ja/phrases', '💬', 'Chặng 3 · Mẫu câu sống còn', 'Chào hỏi, công sở, konbini, tàu điện… 3 nấc hiển thị Furigana/Romaji.')}
@@ -612,12 +622,16 @@ route('ja/grammar', (v, p) => {
     const ls = lessons.find(l => l.id === curId) || lessons[0];
     if (!ls) { v.innerHTML = '<div class="card">Chưa có dữ liệu ngữ pháp.</div>'; return; }
     const isDone = !!dm[ls.id];
+    const best = (Store.data.grammarScore || {})[ls.id];
     const idx = lessons.indexOf(ls);
 
     v.innerHTML = `
       <div class="row between" style="margin-bottom:6px">
         <span class="pill">Tiến độ: ${doneCnt}/${lessons.length} bài</span>
-        <button class="btn sm ${isDone ? 'ok' : ''}" id="grDone">${isDone ? '✓ Đã học xong bài' : '○ Đánh dấu đã học'}</button>
+        <div class="row" style="gap:6px">
+          <a class="btn sm primary" href="#/ja/grammar-practice?b=${ls.id}">✍️ Luyện tập</a>
+          <button class="btn sm ${isDone ? 'ok' : ''}" id="grDone">${isDone ? '✓ Đã học xong bài' : '○ Đánh dấu đã học'}</button>
+        </div>
       </div>
       <div class="chips">${lessons.map(l => `<button class="chip ${l.id === ls.id ? 'on' : ''}" data-b="${l.id}">Bài ${l.num}${dm[l.id] ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="card soft"><b>Bài ${ls.num}: ${esc(ls.title)}</b></div>
@@ -653,6 +667,7 @@ route('ja/grammar', (v, p) => {
         <b>⚠️ Bẫy hay sai ở Bài ${ls.num}</b>
         <ul class="anat">${ls.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       </div>` : ''}
+      <a class="btn primary block" href="#/ja/grammar-practice?b=${ls.id}" style="margin:8px 0">✍️ Luyện tập Bài ${ls.num}${best != null ? ` (Cao nhất: ${best}%)` : ''}</a>
       <div class="row" style="margin-top:8px">
         <button class="btn" id="grPrev" ${idx <= 0 ? 'disabled' : ''}>‹ Bài trước</button>
         <span class="spacer"></span>
@@ -2436,6 +2451,10 @@ route('settings', v => {
       <div class="row" style="margin-top:6px">${sayBtn("Let me check on that and get back to you.", EN(), 1, '▶ Thử giọng Anh')}</div>
       <label class="f">Giọng tiếng Nhật</label>${voiceSel('voiceJa', 'ja')}
       <div class="row" style="margin-top:6px">${sayBtn('お疲れ様です。よろしくお願いします。', JA, 1, '▶ Thử giọng Nhật')}</div>
+      <div id="ttsCacheBox" class="row between" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line, #334)">
+        <small class="muted" id="ttsCacheStat">Bộ nhớ đệm giọng online: đang kiểm tra…</small>
+        <button class="btn sm ghost" id="clearTtsCache">🗑️ Xóa</button>
+      </div>
     </div>
 
     <div class="card"><h3>🎙 Micro & Nhận diện giọng nói</h3>
@@ -2491,7 +2510,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.1.5 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.2.0 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -2534,6 +2553,15 @@ route('settings', v => {
       • Nhận diện giọng nói của Chrome: ${Speech.hasSTT && !Speech.srBroken ? yes : no + (AI.anyKey() ? ' → dùng AI online' : ' → <b>cần dán API key ở mục AI</b>')}</small>`;
   };
   drawDiag(); setTimeout(drawDiag, 1200);
+  const drawTtsStat = async () => {
+    const el = $('#ttsCacheStat'); if (!el || !Speech.ttsCacheStats) return;
+    const st = await Speech.ttsCacheStats();
+    const mb = (st.bytes / 1048576).toFixed(2);
+    el.textContent = `Bộ nhớ đệm giọng online: ${st.count} đoạn (~${mb} MB)`;
+  };
+  drawTtsStat();
+  const ctc = $('#clearTtsCache');
+  if (ctc) ctc.onclick = async () => { await Speech.clearTtsCache(); toast('Đã xóa bộ nhớ đệm giọng online'); drawTtsStat(); };
   $('#rate').oninput = e => { $('#rateV').textContent = e.target.value + 'x'; };
   $('#rate').onchange = e => Store.set('rate', +e.target.value);
   bindMic($('#tmic'), { lang: () => EN(), interimEl: $('#tmic-i'), onResult: res => { $('#tres').innerHTML = resultHtml(res, 'Hello, how are you?', EN(), 'Hello, how are you?').html; } });
@@ -2592,7 +2620,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); App.in
 window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 
-(async function init() {
+async function init() {
   applyTheme();
   if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener && mq.addEventListener('change', applyTheme); }
   updateNet();
@@ -2632,4 +2660,5 @@ window.addEventListener('offline', updateNet);
       });
     }).catch(() => { });
   }
-})();
+}
+Object.assign(App, { $, $$, esc, sleep, shuffle, toast, JA, EN, furi, D, route, onCleanup, setTitle, sayBtn, srsBtn, aiKeyCard, findItem, init });

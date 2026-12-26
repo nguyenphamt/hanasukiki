@@ -20,14 +20,19 @@ const Speech = (() => {
 
   const normLang = l => String(l || '').toLowerCase().replace('_', '-');
   function voicesFor(prefix) { return voices.filter(v => normLang(v.lang).startsWith(prefix)); }
-  function pickVoice(lang) {
+  function pickVoice(lang, alt = false) {
     const s = Store.settings;
-    const pref = lang.startsWith('ja') ? s.voiceJa : s.voiceEn;
-    if (pref) { const v = voices.find(v => v.voiceURI === pref); if (v) return v; }
     const l = normLang(lang);
-    return voices.find(v => normLang(v.lang) === l && /google/i.test(v.name))
-      || voices.find(v => normLang(v.lang) === l)
-      || voices.find(v => normLang(v.lang).startsWith(l.slice(0, 2))) || null;
+    const list = voicesFor(l.slice(0, 2));
+    const pref = lang.startsWith('ja') ? s.voiceJa : s.voiceEn;
+    let main = pref ? voices.find(v => v.voiceURI === pref) : null;
+    if (!main) {
+      main = voices.find(v => normLang(v.lang) === l && /google/i.test(v.name))
+        || voices.find(v => normLang(v.lang) === l)
+        || list[0] || null;
+    }
+    if (alt && list.length > 1) return list.find(v => !main || v.voiceURI !== main.voiceURI) || main;
+    return main;
   }
 
   let gen = 0;          // tăng mỗi lần dừng để huỷ chuỗi phát online đang chạy
@@ -61,28 +66,81 @@ const Speech = (() => {
   }
   /* Giọng đọc online (Google Translate TTS) — dùng cho máy không có giọng Nhật/Việt */
   const ONLINE_BOOST = 1.2;
-  async function speakOnline(text, lang, rate) {
+  const TTS_CACHE = 'kiki-tts-v1';
+  const TTS_MAX = 250;
+  let ttsCorsBlocked = false;
+
+  async function getCachedTtsUrl(url) {
+    if ('caches' in window && !ttsCorsBlocked) {
+      try {
+        const cache = await caches.open(TTS_CACHE);
+        const hit = await cache.match(url);
+        if (hit) return { src: URL.createObjectURL(await hit.blob()), revoke: true };
+        const res = await fetch(url, { mode: 'cors' });
+        if (res && res.ok) {
+          await cache.put(url, res.clone());
+          const keys = await cache.keys();
+          if (keys.length > TTS_MAX) {
+            for (let i = 0; i < keys.length - TTS_MAX; i++) await cache.delete(keys[i]);
+          }
+          return { src: URL.createObjectURL(await res.blob()), revoke: true };
+        }
+      } catch (_) {
+        if (navigator.onLine) ttsCorsBlocked = true;
+      }
+    }
+    return { src: url, revoke: false };
+  }
+
+  async function ttsCacheStats() {
+    if (!('caches' in window)) return { count: 0, bytes: 0 };
+    try {
+      const has = await caches.has(TTS_CACHE);
+      if (!has) return { count: 0, bytes: 0 };
+      const cache = await caches.open(TTS_CACHE);
+      const keys = await cache.keys();
+      let bytes = 0;
+      for (const k of keys) {
+        const r = await cache.match(k);
+        if (r) bytes += (await r.blob()).size;
+      }
+      return { count: keys.length, bytes };
+    } catch (_) { return { count: 0, bytes: 0 }; }
+  }
+
+  async function clearTtsCache() {
+    if (!('caches' in window)) return false;
+    try { return await caches.delete(TTS_CACHE); } catch (_) { return false; }
+  }
+
+  async function speakOnline(text, lang, rate, opt = {}) {
     stopAll();
     const my = gen;
     const tl = normLang(lang).split('-')[0];
     let ok = false;
-    // Giọng Google gốc khá chậm → tăng nền 1.2x; tải trước mọi đoạn để không khựng giữa câu dài
+    // Giọng Google gốc khá chậm → tăng nền 1.2x; cache vào Cache API để phát lại tức thì
     const chunks = chunkText(text);
-    const auds = chunks.map(c => {
-      const a = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(c)}`);
-      a.preload = 'auto';
-      return a;
-    });
+    const urls = chunks.map(c => `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(c)}`);
+    const nextFetch = urls.map(u => getCachedTtsUrl(u));
+    const rateMul = Number(opt.rateMul) || 1;
     for (let i = 0; i < chunks.length; i++) {
       const c = chunks[i];
       if (my !== gen) return true;
+      const item = await nextFetch[i];
+      if (my !== gen) { if (item.revoke) URL.revokeObjectURL(item.src); return true; }
       const played = await new Promise(resolve => {
-        const a = auds[i];
+        const a = new Audio(item.src);
         currentAudio = a;
         a.preservesPitch = true;
-        a.playbackRate = Math.max(0.5, Math.min(2.5, rate * (Store.settings.rate || 1) * ONLINE_BOOST));
+        a.playbackRate = Math.max(0.5, Math.min(2.5, rate * (Store.settings.rate || 1) * ONLINE_BOOST * rateMul));
         let done = false;
-        const fin = v => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
+        const fin = v => {
+          if (!done) {
+            done = true; clearTimeout(t);
+            if (item.revoke) setTimeout(() => URL.revokeObjectURL(item.src), 200);
+            resolve(v);
+          }
+        };
         a.onended = () => fin(true);
         a.onerror = () => fin(false);
         const t = setTimeout(() => fin(true), 15000 + c.length * 300);
@@ -94,10 +152,10 @@ const Speech = (() => {
     return true;
   }
 
-  async function speak(text, lang = 'en-US', rate = 1) {
+  async function speak(text, lang = 'en-US', rate = 1, opt = {}) {
     if (!text) return;
     if (needOnline(lang)) {
-      const ok = await speakOnline(text, lang, rate);
+      const ok = await speakOnline(text, lang, rate, opt);
       if (ok || !synth) return;
     }
     if (!synth) return;
@@ -106,8 +164,9 @@ const Speech = (() => {
     return new Promise(resolve => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
-      const v = pickVoice(lang); if (v) u.voice = v;
-      u.rate = Math.max(0.3, Math.min(2, rate * (Store.settings.rate || 1)));
+      const v = pickVoice(lang, !!opt.voiceAlt); if (v) u.voice = v;
+      u.rate = Math.max(0.3, Math.min(2, rate * (Store.settings.rate || 1) * (Number(opt.rateMul) || 1)));
+      if (opt.pitch) u.pitch = Math.max(0.5, Math.min(2, opt.pitch));
       let done = false;
       const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
       u.onend = finish; u.onerror = finish;
@@ -263,6 +322,7 @@ const Speech = (() => {
 
   return {
     speak, playUrl, compare, capture, stopAll, score, tokens,
+    ttsCacheStats, clearTtsCache,
     get voices() { return voices; }, voicesFor, pickVoice, loadVoices, needOnline,
     sttReady() { return (!!SR && !srBroken) || (typeof AI !== 'undefined' && AI.anyKey() && !!window.MediaRecorder && (Store.settings.sttMode || 'auto') !== 'device'); },
     get srBroken() { return srBroken; },

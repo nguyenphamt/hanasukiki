@@ -23,7 +23,9 @@ const Store = (() => {
     lessons: [],
     myVocab: [],
     grammarDone: {},
+    grammarScore: {},
     lookupHistory: [],
+    podcasts: [],
     updatedAt: 0
   });
 
@@ -115,13 +117,16 @@ const Store = (() => {
     exportObj() {
       const c = JSON.parse(JSON.stringify(data));
       SECRET.forEach(k => delete c.settings[k]);
+      delete c.podcasts;
       return c;
     },
     importObj(obj) {
       if (!obj || typeof obj !== 'object' || !obj.settings) throw new Error('File không đúng định dạng');
       const keep = {}; SECRET.forEach(k => keep[k] = data.settings[k]);
+      const keepPod = Array.isArray(data.podcasts) ? data.podcasts : [];
       data = merge(defaults(), obj);
       Object.assign(data.settings, keep);
+      if (!Array.isArray(obj.podcasts)) data.podcasts = keepPod;
       save();
     },
     reset() { const keep = {}; SECRET.forEach(k => keep[k] = data.settings[k]); data = defaults(); Object.assign(data.settings, keep); save(); }

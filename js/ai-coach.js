@@ -149,10 +149,24 @@ Respond ONLY with JSON:
 {"word":"original English word/phrase","ipa":"US IPA pronunciation like /dɪˈmaɪz/ (if sentence, key connected-speech pronunciation)","vi":"Vietnamese meaning","nuance":"Giải thích ngắn gọn bằng tiếng Việt về sắc thái (công sở / đời thường), nối âm hoặc cách dùng tự nhiên","examples":[{"text":"natural English example","vi":"Vietnamese translation"}]}`;
   }
 
+  function podcastPrompt(lang, level, topic, words) {
+    const wList = (words || []).filter(Boolean).slice(0, 12).join(', ');
+    if (lang === 'ja') return `Write a natural 2-person Japanese podcast dialogue (10-14 turns alternating A and B) at ${level} level about "${topic}".
+Weave these target words naturally if provided: ${wList || 'common daily words'}.
+Keep each line 1-2 short natural sentences suitable for listening practice.
+Respond ONLY with JSON:
+{"title":"Tiêu đề ngắn bằng tiếng Việt","summary":"Tóm tắt 1 câu bằng tiếng Việt","usedWords":["từ đã cài"],"lines":[{"sp":"A","name":"Kenji","text":"Japanese sentence","reading":"Hepburn romaji","vi":"Vietnamese translation"}]}`;
+    return `Write a natural 2-person US English podcast dialogue (10-14 turns alternating A and B) at ${level} level about "${topic}".
+Weave these target words naturally if provided: ${wList || 'natural office/daily phrases'}.
+Keep each line 1-2 natural spoken sentences (conversational contractions, realistic rhythm).
+Respond ONLY with JSON:
+{"title":"Tiêu đề ngắn bằng tiếng Việt","summary":"Tóm tắt 1 câu bằng tiếng Việt","usedWords":["từ đã cài"],"lines":[{"sp":"A","name":"Alex","text":"English sentence","reading":"","vi":"Vietnamese translation"}]}`;
+  }
+
   async function test() {
     const t = await chat([{ role: 'user', content: 'Reply with exactly: OK' }]);
     return t.trim().slice(0, 60);
   }
 
-  return { ready: readyChat, anyKey: () => !!(s().geminiKey || s().groqKey), transcribe, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, lookupPrompt, test };
+  return { ready: readyChat, anyKey: () => !!(s().geminiKey || s().groqKey), transcribe, providerName, chat, chatJSON, parseJSON, rolePlaySystem, feedbackPrompt, lessonPrompt, lookupPrompt, podcastPrompt, test };
 })();

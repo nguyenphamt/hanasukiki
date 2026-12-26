@@ -1,9 +1,9 @@
 /* Service Worker: mở app nhanh & học được khi mất mạng.
    Chiến lược: stale-while-revalidate cho file cùng domain; API bên ngoài (AI, GitHub) đi thẳng mạng. */
-const CACHE = 'nihon-v1.1.5';
+const CACHE = 'nihon-v1.2.0';
 const SHELL = [
   './', './index.html', './manifest.json', './css/style.css',
-  './js/sync.js', './js/srs.js', './js/audio-speech.js', './js/ai-coach.js', './js/app.js',
+  './js/sync.js', './js/srs.js', './js/audio-speech.js', './js/ai-coach.js', './js/app.js', './js/grammar-practice.js', './js/podcast.js',
   './data/ja-kana.json', './data/ja-phrases.json', './data/ja-vocab.json', './data/ja-grammar.json', './data/ja-particles.json', './data/en-real.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
@@ -15,7 +15,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && !k.startsWith('kiki-tts')).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
