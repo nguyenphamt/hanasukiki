@@ -637,6 +637,15 @@ route('ja/grammar', (v, p) => {
                 </div>
                 <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(f.plain, JA, 1, '🔊')}${sayBtn(f.plain, JA, 0.7, '🐢')}</div>
               </div>
+              ${ex.a ? (() => { const fa = furi(ex.a.f); return `<div class="row between" style="align-items:flex-start;flex-wrap:nowrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line, #ccc)">
+                <div style="flex:1;min-width:0">
+                  <small class="muted">↳ Trả lời</small>
+                  <div class="jp" style="font-size:1.05rem;line-height:1.7">${fa.html}</div>
+                  <div class="romaji" style="font-size:.85rem">${esc(ex.a.r)}</div>
+                  <div class="vi" style="font-size:.9rem">🇻🇳 ${esc(ex.a.vi)}</div>
+                </div>
+                <div class="row" style="flex:none;flex-wrap:nowrap">${sayBtn(fa.plain, JA, 1, '🔊')}</div>
+              </div>`; })() : ''}
             </div>`;
           }).join('')}
         </div>`).join('')}
@@ -2482,7 +2491,7 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.1.4 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.1.5 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
