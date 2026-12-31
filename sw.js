@@ -1,5 +1,5 @@
 /* Service Worker: ưu tiên mạng (Network-First) để luôn nhận bản mới ngay khi có 4G; mất mạng mới dùng cache. */
-const CACHE = 'nihon-v1.2.1';
+const CACHE = 'nihon-v1.2.2';
 const SHELL = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/sync.js', './js/srs.js', './js/audio-speech.js', './js/ai-coach.js', './js/app.js', './js/grammar-practice.js', './js/podcast.js',

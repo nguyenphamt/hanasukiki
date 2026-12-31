@@ -627,6 +627,1033 @@
       "traps": [
         "Địa điểm tồn tại với あります/います luôn dùng trợ từ に (KHÔNG dùng で)."
       ]
+    },
+    {
+      "id": "b11",
+      "num": 11,
+      "title": "Số đếm, Lượng từ & Tần suất",
+      "points": [
+        {
+          "formula": "ひとつ・ふたつ… / ひとり・ふたり / 〜{枚|まい}・〜{台|だい}",
+          "desc": "Đếm đồ vật chung dùng ひとつ, ふたつ... (đến 10). Đếm người: ひとり (1), ふたり (2), 3{人|にん}... Đồ mỏng dùng 〜枚, máy móc/xe dùng 〜台. Lượng từ đặt ngay trước động từ (không có の).",
+          "examples": [
+            {
+              "f": "りんごを４つ{買|か}いました。",
+              "r": "Ringo o yottsu kaimashita.",
+              "vi": "Tôi đã mua 4 quả táo."
+            },
+            {
+              "f": "{会議室|かいぎしつ}に{社員|しゃいん}が{何人|なんにん}いますか。",
+              "r": "Kaigishitsu ni shain ga nannin imasu ka.",
+              "vi": "Trong phòng họp có mấy nhân viên?",
+              "a": {
+                "f": "５{人|にん}います。",
+                "r": "Go-nin imasu.",
+                "vi": "Có 5 người ạ."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "[Khoảng thời gian] 〜かかります / どのくらい",
+          "desc": "Diễn tả mất bao lâu để làm gì hoặc đi đâu. Hỏi thời lượng dùng どのくらい (khoảng bao lâu). Không gắn に sau khoảng thời gian.",
+          "examples": [
+            {
+              "f": "{家|いえ}から{会社|かいしゃ}までどのくらいかかりますか。",
+              "r": "Ie kara kaisha made dono kurai kakarimasu ka.",
+              "vi": "Từ nhà đến công ty mất khoảng bao lâu?",
+              "a": {
+                "f": "３０{分|ぷん}ぐらいかかります。",
+                "r": "Sanjuppun gurai kakarimasu.",
+                "vi": "Mất khoảng 30 phút ạ."
+              }
+            },
+            {
+              "f": "{日本|にほん}に１{年|ねん}います。",
+              "r": "Nihon ni ichi-nen imasu.",
+              "vi": "Tôi ở Nhật 1 năm."
+            }
+          ]
+        },
+        {
+          "formula": "[Thời gian] に [Số lần] 〜 (Tần suất)",
+          "desc": "Trợ từ に chỉ chu kỳ: \"trong 1 tuần/tháng làm mấy lần\".",
+          "examples": [
+            {
+              "f": "１{週間|しゅうかん}に２{回|かい}ジムへ{行|い}きます。",
+              "r": "Isshūkan ni ni-kai jimu e ikimasu.",
+              "vi": "Một tuần tôi đi phòng tập 2 lần."
+            },
+            {
+              "f": "１{日|にち}に{何時間|なんじかん}{日本語|にほんご}を{勉強|べんきょう}しますか。",
+              "r": "Ichinichi ni nanjikan Nihongo o benkyō shimasu ka.",
+              "vi": "Một ngày bạn học tiếng Nhật mấy tiếng?",
+              "a": {
+                "f": "１{時間|じかん}ぐらい{勉強|べんきょう}します。",
+                "r": "Ichijikan gurai benkyō shimasu.",
+                "vi": "Tôi học khoảng 1 tiếng."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Không thêm を hay の giữa lượng từ và động từ (đúng: 切手を2枚買いました, sai: 2枚の切手を買いました).",
+        "1 người (ひとり) và 2 người (ふたり) là cách đọc đặc biệt, không đọc いちにん / ににん."
+      ]
+    },
+    {
+      "id": "b12",
+      "num": 12,
+      "title": "Quá khứ tính từ/danh từ & So sánh",
+      "points": [
+        {
+          "formula": "N / Aな でした (Quá khứ) / じゃありませんでした (Phủ định quá khứ)",
+          "desc": "Chia quá khứ của Danh từ và Tính từ đuôi な giống nhau: bỏ です thành でした / じゃありませんでした.",
+          "examples": [
+            {
+              "f": "{昨日|きのう}は{雨|あめ}でした。",
+              "r": "Kinō wa ame deshita.",
+              "vi": "Hôm qua trời đã mưa."
+            },
+            {
+              "f": "{先週|せんしゅう}の{試験|しけん}は{簡単|かんたん}じゃありませんでした。",
+              "r": "Senshū no shiken wa kantan ja arimasen deshita.",
+              "vi": "Bài thi tuần trước không dễ."
+            }
+          ]
+        },
+        {
+          "formula": "Aい かったです (Quá khứ) / くなかったです (Phủ định quá khứ)",
+          "desc": "Tính từ đuôi い bỏ い thêm かったです (quá khứ) hoặc くなかったです (phủ định quá khứ). Riêng いい → よかったです / よくなかったです.",
+          "examples": [
+            {
+              "f": "{旅行|りょこう}はどうでしたか。",
+              "r": "Ryokō wa dō deshita ka.",
+              "vi": "Chuyến du lịch thế nào?",
+              "a": {
+                "f": "とても{楽|たの}しかったです。",
+                "r": "Totemo tanoshikatta desu.",
+                "vi": "Rất vui ạ."
+              }
+            },
+            {
+              "f": "{昨日|きのう}はあまり{暑|あつ}くなかったです。",
+              "r": "Kinō wa amari atsukunakatta desu.",
+              "vi": "Hôm qua trời không nóng lắm."
+            }
+          ]
+        },
+        {
+          "formula": "N1 は N2 より Aです / N1 と N2 と どちらが Aですか",
+          "desc": "So sánh hơn: N1 hơn N2. Hỏi so sánh 2 đối tượng dùng どちらが..., trả lời dùng 〜のほうが...",
+          "examples": [
+            {
+              "f": "{新幹線|しんかんせん}は{飛行機|ひこうき}より{安|やす}いです。",
+              "r": "Shinkansen wa hikōki yori yasui desu.",
+              "vi": "Tàu cao tốc rẻ hơn máy bay."
+            },
+            {
+              "f": "コーヒーとお{茶|ちゃ}とどちらが{好|す}きですか。",
+              "r": "Kōhī to ocha to dochira ga suki desu ka.",
+              "vi": "Cà phê và trà, bạn thích cái nào hơn?",
+              "a": {
+                "f": "お{茶|ちゃ}のほうが{好|す}きです。",
+                "r": "Ocha no hō ga suki desu.",
+                "vi": "Tôi thích trà hơn."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "[Phạm vi] で {何|なに}/どこ/だれ/いつ が いちばん Aですか",
+          "desc": "So sánh nhất trong một phạm vi (季節の中で, 日本で...). Từ để hỏi đi với が.",
+          "examples": [
+            {
+              "f": "{日本料理|にほんりょうり}で{何|なに}がいちばんおいしいですか。",
+              "r": "Nihon ryōri de nani ga ichiban oishii desu ka.",
+              "vi": "Trong các món Nhật món nào ngon nhất?",
+              "a": {
+                "f": "お{寿司|すし}がいちばんおいしいです。",
+                "r": "Osushi ga ichiban oishii desu.",
+                "vi": "Sushi ngon nhất ạ."
+              }
+            },
+            {
+              "f": "{一年|いちねん}でいつがいちばん{忙|いそが}しいですか。",
+              "r": "Ichinen de itsu ga ichiban isogashii desu ka.",
+              "vi": "Trong một năm khi nào bận nhất?",
+              "a": {
+                "f": "１２{月|がつ}がいちばん{忙|いそが}しいです。",
+                "r": "Jūnigatsu ga ichiban isogashii desu.",
+                "vi": "Tháng 12 bận nhất ạ."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Quá khứ của いいです là よかったです (tuyệt đối không nói いかったです).",
+        "Khi hỏi so sánh 2 thứ luôn dùng どちら (không dùng どれ trong N5 chuẩn Minna)."
+      ]
+    },
+    {
+      "id": "b13",
+      "num": 13,
+      "title": "Mong muốn (ほしい・たい) & Mục đích (に 行きます)",
+      "points": [
+        {
+          "formula": "N が ほしいです (Muốn có vật gì)",
+          "desc": "Diễn tả mong muốn sở hữu đồ vật của bản thân. Đối tượng đi với が (hoặc は khi nhấn mạnh/phủ định).",
+          "examples": [
+            {
+              "f": "{今|いま}、{何|なに}がいちばんほしいですか。",
+              "r": "Ima, nani ga ichiban hoshii desu ka.",
+              "vi": "Bây giờ bạn muốn có thứ gì nhất?",
+              "a": {
+                "f": "{新|あたら}しいパソコンがほしいです。",
+                "r": "Atarashii pasokon ga hoshii desu.",
+                "vi": "Tôi muốn có một chiếc máy tính mới."
+              }
+            },
+            {
+              "f": "{車|くるま}はあまりほしくないです。",
+              "r": "Kuruma wa amari hoshikunai desu.",
+              "vi": "Tôi không muốn có ô tô lắm."
+            }
+          ]
+        },
+        {
+          "formula": "Vます bỏ ます + たいです (Muốn làm gì)",
+          "desc": "Diễn tả mong muốn làm hành động. Chia đuôi giống tính từ đuôi い (たくないです・たかったです). Tân ngữ dùng が hoặc を đều được.",
+          "examples": [
+            {
+              "f": "{夏休|なつやす}みに{日本|にほん}へ{行|い}きたいです。",
+              "r": "Natsuyasumi ni Nihon e ikitai desu.",
+              "vi": "Kỳ nghỉ hè tôi muốn đi Nhật."
+            },
+            {
+              "f": "{週末|しゅうまつ}は{何|なに}をしたいですか。",
+              "r": "Shūmatsu wa nani o shitai desu ka.",
+              "vi": "Cuối tuần bạn muốn làm gì?",
+              "a": {
+                "f": "{友達|ともだち}と{映画|えいが}を{見|み}たいです。",
+                "r": "Tomodachi to eiga o mitai desu.",
+                "vi": "Tôi muốn xem phim cùng bạn."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "[Địa điểm] へ Vます(bỏ ます) / N に {行|い}きます・{来|き}ます・{帰|かえ}ります",
+          "desc": "Diễn tả mục đích di chuyển (\"đi/đến/về đâu để làm gì\"). Với danh từ chỉ sự kiện (食事, 買い物, 仕事) gắn thẳng に.",
+          "examples": [
+            {
+              "f": "スーパーへ{牛乳|ぎゅうにゅう}を{買|か}いに{行|い}きます。",
+              "r": "Sūpā e gyūnyū o kai ni ikimasu.",
+              "vi": "Tôi đi siêu thị để mua sữa."
+            },
+            {
+              "f": "{昼|ひる}、どこへ{食事|しょくじ}に{行|い}きますか。",
+              "r": "Hiru, doko e shokuji ni ikimasu ka.",
+              "vi": "Buổi trưa bạn đi đâu ăn cơm?",
+              "a": {
+                "f": "{駅|えき}の{前|まえ}のレストランへ{行|い}きます。",
+                "r": "Eki no mae no resutoran e ikimasu.",
+                "vi": "Tôi đi nhà hàng trước ga."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "ほしい và Vたい chỉ dùng cho mong muốn của NGƯỜI NÓI (hoặc hỏi trực tiếp người nghe), không dùng trực tiếp cho ngôi thứ 3.",
+        "Trước に chỉ mục đích là Vます bỏ ます (買い物に行きます hoặc 買いに行きます, không dùng Vる)."
+      ]
+    },
+    {
+      "id": "b14",
+      "num": 14,
+      "title": "Thể て: Nhờ vả (てください) & Đang diễn ra (ています)",
+      "points": [
+        {
+          "formula": "Vて ください (Hãy làm... giúp tôi)",
+          "desc": "Yêu cầu, nhờ vả hoặc hướng dẫn lịch sự. Quy tắc chia thể て: Nhóm 1 (い・ち・り→って, み・び・に→んで, き→いて, ぎ→いで, し→して, 行く→行って); Nhóm 2 bỏ ます + て; Nhóm 3 します→して, きます→きて.",
+          "examples": [
+            {
+              "f": "すみませんが、もう少しゆっくり{話|はな}してください。",
+              "r": "Sumimasen ga, mō sukoshi yukkuri hanashite kudasai.",
+              "vi": "Xin lỗi, làm ơn nói chậm hơn một chút."
+            },
+            {
+              "f": "ここに{名前|なまえ}を{書|か}いてください。",
+              "r": "Koko ni namae o kaite kudasai.",
+              "vi": "Hãy viết tên vào đây giúp tôi."
+            }
+          ]
+        },
+        {
+          "formula": "Vて います (Đang làm...)",
+          "desc": "Diễn tả hành động đang diễn ra ngay tại thời điểm nói.",
+          "examples": [
+            {
+              "f": "{今|いま}、{雨|あめ}が{降|ふ}っていますか。",
+              "r": "Ima, ame ga futte imasu ka.",
+              "vi": "Bây giờ trời có đang mưa không?",
+              "a": {
+                "f": "いいえ、{降|ふ}っていません。",
+                "r": "Iie, futte imasen.",
+                "vi": "Không, trời không mưa."
+              }
+            },
+            {
+              "f": "ミラーさんは{今|いま}、{電話|でんわ}をかけています。",
+              "r": "Mirā-san wa ima, denwa o kakete imasu.",
+              "vi": "Anh Miller hiện đang gọi điện thoại."
+            }
+          ]
+        },
+        {
+          "formula": "Vましょうか (Tôi làm giúp nhé?)",
+          "desc": "Chủ động đề nghị giúp đỡ người nghe.",
+          "examples": [
+            {
+              "f": "{荷物|にもつ}を{持|も}ちましょうか。",
+              "r": "Nimotsu o mochimashō ka.",
+              "vi": "Để tôi xách hành lý giúp bạn nhé?",
+              "a": {
+                "f": "ありがとうございます。お{願|ねが}いします。",
+                "r": "Arigatō gozaimasu. Onegaishimasu.",
+                "vi": "Cảm ơn anh. Nhờ anh giúp ạ."
+              }
+            },
+            {
+              "f": "エアコンをつけましょうか。",
+              "r": "Eakon o tsukemashō ka.",
+              "vi": "Tôi bật điều hòa nhé?",
+              "a": {
+                "f": "はい、お願いします。",
+                "r": "Hai, onegaishimasu.",
+                "vi": "Vâng, nhờ bạn nhé."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Động từ 行く (đi) thuộc nhóm 1 kết thúc bằng く nhưng chia thể て đặc biệt là いって (không phải いいて).",
+        "Trả lời từ chối lời đề nghị Vましょうか một cách lịch sự: いいえ、けっこうです (Không, tôi ổn ạ)."
+      ]
+    },
+    {
+      "id": "b15",
+      "num": 15,
+      "title": "Xin phép (てもいいです) & Cấm đoán (てはいけません)",
+      "points": [
+        {
+          "formula": "Vて も いいですか / いいです (Có được phép... không?)",
+          "desc": "Hỏi xin phép hoặc cho phép làm gì. Trả lời đồng ý: はい、いいですよ / どうぞ.",
+          "examples": [
+            {
+              "f": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。",
+              "r": "Koko de shashin o totte mo ii desu ka.",
+              "vi": "Tôi chụp ảnh ở đây có được không?",
+              "a": {
+                "f": "ええ、いいですよ。",
+                "r": "Ee, ii desu yo.",
+                "vi": "Vâng, được chứ ạ."
+              }
+            },
+            {
+              "f": "このパソコンを{使|つか}ってもいいですか。",
+              "r": "Kono pasokon o tsukatte mo ii desu ka.",
+              "vi": "Tôi dùng máy tính này được không?",
+              "a": {
+                "f": "すみません、{今|いま}{使|つか}っています。",
+                "r": "Sumimasen, ima tsukatte imasu.",
+                "vi": "Xin lỗi, tôi đang dùng dở ạ."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Vて は いけません (Không được phép / Cấm làm...)",
+          "desc": "Diễn tả quy định, sự cấm đoán. Khi từ chối lời xin phép dùng いいえ、いけません (hoặc mềm hơn: すみません、ちょっと…).",
+          "examples": [
+            {
+              "f": "ここでタバコを{吸|す}ってはいけません。",
+              "r": "Koko de tabako o sutte wa ikemasen.",
+              "vi": "Không được hút thuốc ở đây."
+            },
+            {
+              "f": "{会議室|かいぎしつ}に{入|はい}ってもいいですか。",
+              "r": "Kaigishitsu ni haitte mo ii desu ka.",
+              "vi": "Tôi vào phòng họp được không?",
+              "a": {
+                "f": "いいえ、{入|はい}ってはいけません。",
+                "r": "Iie, haitte wa ikemasen.",
+                "vi": "Không, không được vào đâu ạ."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Vて います (Trạng thái hiện tại / Nghề nghiệp)",
+          "desc": "Ngoài \"đang làm\", Vて います còn chỉ trạng thái kéo dài (結婚しています đã kết hôn, 知っています biết, 住んでいます sống ở) hoặc nghề nghiệp.",
+          "examples": [
+            {
+              "f": "グエンさんはどこに{住|す}んでいますか。",
+              "r": "Guen-san wa doko ni sunde imasu ka.",
+              "vi": "Anh Nguyễn đang sống ở đâu?",
+              "a": {
+                "f": "{東京|とうきょう}に{住|す}んでいます。",
+                "r": "Tōkyō ni sunde imasu.",
+                "vi": "Tôi đang sống ở Tokyo."
+              }
+            },
+            {
+              "f": "その{番号|ばんごう}を{知|し}っていますか。",
+              "r": "Sono bangō o shitte imasu ka.",
+              "vi": "Bạn có biết số đó không?",
+              "a": {
+                "f": "いいえ、{知|し}りません。",
+                "r": "Iie, shirimasen.",
+                "vi": "Không, tôi không biết."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Phủ định của 知っています (biết) là 知 り ま せ ん (không phải 知っていません)."
+      ]
+    },
+    {
+      "id": "b16",
+      "num": 16,
+      "title": "Nối hành động (て・てから) & Nối tính từ",
+      "points": [
+        {
+          "formula": "V1て、V2て、V3ます (Liệt kê hành động theo trình tự)",
+          "desc": "Nối nhiều hành động xảy ra lần lượt. Thì của cả câu do động từ cuối cùng quyết định.",
+          "examples": [
+            {
+              "f": "{朝|あさ}、シャワーを{浴|あ}びて、朝ご飯を{食|た}べて、{会社|かいしゃ}へ{行|い}きます。",
+              "r": "Asa, shawā o abite, asagohan o tabete, kaisha e ikimasu.",
+              "vi": "Buổi sáng tôi tắm vòi sen, ăn sáng rồi đi làm."
+            },
+            {
+              "f": "{昨日|きのう}、{友達|ともだち}に{会|あ}って、{食事|しょくじ}をしました。",
+              "r": "Kinō, tomodachi ni atte, shokuji o shimashita.",
+              "vi": "Hôm qua tôi đã gặp bạn rồi đi ăn."
+            }
+          ]
+        },
+        {
+          "formula": "V1て から、V2 (Sau khi V1 rồi thì V2)",
+          "desc": "Nhấn mạnh hành động V1 phải hoàn tất xong mới làm V2.",
+          "examples": [
+            {
+              "f": "{仕事|しごと}が{終|お}わってから、{飲|の}みに{行|い}きませんか。",
+              "r": "Shigoto ga owatte kara, nomi ni ikimasen ka.",
+              "vi": "Sau khi xong việc mình đi uống không?",
+              "a": {
+                "f": "ええ、{行|い}きましょう。",
+                "r": "Ee, ikimashō.",
+                "vi": "Ừ, đi nào."
+              }
+            },
+            {
+              "f": "{手|て}を{洗|あら}ってから、{食|た}べてください。",
+              "r": "Te o aratte kara, tabete kudasai.",
+              "vi": "Hãy rửa tay xong rồi mới ăn nhé."
+            }
+          ]
+        },
+        {
+          "formula": "Aい(bỏ い)くて / Aな・N で + N1 は N2 が Aです",
+          "desc": "Nối hai tính từ/danh từ: Aい đổi い → くて (いい→よくて), Aな/N thêm で. Mẫu N1 は N2 が A chỉ đặc điểm bộ phận của N1.",
+          "examples": [
+            {
+              "f": "この{部屋|へや}は{広|ひろ}くて、{明|あか}るいです。",
+              "r": "Kono heya wa hirokute, akarui desu.",
+              "vi": "Căn phòng này rộng và sáng sủa."
+            },
+            {
+              "f": "{東京|とうきょう}は{人|ひと}が{多|おお}くて、にぎやかです。",
+              "r": "Tōkyō wa hito ga ōkute, nigiyaka desu.",
+              "vi": "Tokyo đông người và nhộn nhịp."
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Không nối 2 tính từ trái nghĩa nhau (tốt + xấu) bằng くて/で — phải dùng が hoặc でも (vd: 高いですが、おいしいです)."
+      ]
+    },
+    {
+      "id": "b17",
+      "num": 17,
+      "title": "Thể ない: Đừng làm (ないで) & Phải làm (なければなりません)",
+      "points": [
+        {
+          "formula": "Vない で ください (Xin đừng làm...)",
+          "desc": "Cách chia thể ない: Nhóm 1 đổi âm cuối cột い sang cột あ + ない (う→わない, ある→ない); Nhóm 2 bỏ ます + ない; Nhóm 3 します→しない, きます→こない.",
+          "examples": [
+            {
+              "f": "ここで{写真|しゃしん}を{撮|と}らないでください。",
+              "r": "Koko de shashin o toranaide kudasai.",
+              "vi": "Xin đừng chụp ảnh ở đây."
+            },
+            {
+              "f": "{心配|しんぱい}しないでください。",
+              "r": "Shinpai shinaide kudasai.",
+              "vi": "Xin đừng lo lắng."
+            }
+          ]
+        },
+        {
+          "formula": "Vない(bỏ い)ければ なりません (Phải làm...)",
+          "desc": "Diễn tả nghĩa vụ, việc bắt buộc phải làm.",
+          "examples": [
+            {
+              "f": "{明日|あした}までにレポートを{出|だ}さなければなりません。",
+              "r": "Ashita made ni repōto o dasanakereba narimasen.",
+              "vi": "Tôi phải nộp báo cáo trước ngày mai."
+            },
+            {
+              "f": "{毎日|まいにち}{薬|くすり}を{飲|の}まなければなりませんか。",
+              "r": "Mainichi kusuri o nomanakereba narimasen ka.",
+              "vi": "Hàng ngày có phải uống thuốc không?",
+              "a": {
+                "f": "はい、{飲|の}まなければなりません。",
+                "r": "Hai, nomanakereba narimasen.",
+                "vi": "Vâng, phải uống ạ."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Vない(bỏ い)くて も いいです (Không cần làm cũng được)",
+          "desc": "Diễn tả sự không bắt buộc (\"không cần phải...\").",
+          "examples": [
+            {
+              "f": "{土曜日|どようび}は{会社|かいしゃ}へ{来|こ}なくてもいいです。",
+              "r": "Doyōbi wa kaisha e konakute mo ii desu.",
+              "vi": "Thứ Bảy không cần đến công ty cũng được."
+            },
+            {
+              "f": "{靴|くつ}を{脱|ぬ}がなくてもいいですか。",
+              "r": "Kutsu o nuganakute mo ii desu ka.",
+              "vi": "Không cần cởi giày cũng được ạ?",
+              "a": {
+                "f": "ええ、そのままどうぞ。",
+                "r": "Ee, sono mama dōzo.",
+                "vi": "Vâng, cứ để nguyên vậy ạ."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Động từ Nhóm 1 kết thúc bằng う (会う, 買う, 使う) chuyển sang thể ない là わ (会わない, 買わない), KHÔNG phải あ.",
+        "Phủ định của Vなければなりません (\"không cần phải làm\") là Vなくてもいいです, không phải Vてはいけません (\"cấm\")."
+      ]
+    },
+    {
+      "id": "b18",
+      "num": 18,
+      "title": "Thể từ điển (Vる), Khả năng & Trước khi (まえに)",
+      "points": [
+        {
+          "formula": "N / Vる ことが できます (Có thể làm gì)",
+          "desc": "Diễn tả năng lực hoặc khả năng làm được việc gì. Động từ chia về thể từ điển (Vる): Nhóm 1 cột い → cột う; Nhóm 2 bỏ ます + る; Nhóm 3 する / くる.",
+          "examples": [
+            {
+              "f": "グエンさんは{日本語|にほんご}が{話|はな}せますか / {話|はな}すことができますか。",
+              "r": "Guen-san wa Nihongo o hanasu koto ga dekimasu ka.",
+              "vi": "Anh Nguyễn có thể nói tiếng Nhật không?",
+              "a": {
+                "f": "はい、少し{話|はな}すことができます。",
+                "r": "Hai, sukoshi hanasu koto ga dekimasu.",
+                "vi": "Vâng, tôi nói được một chút."
+              }
+            },
+            {
+              "f": "カードで{払|はら}うことができます。",
+              "r": "Kādo de harau koto ga dekimasu.",
+              "vi": "Có thể thanh toán bằng thẻ."
+            }
+          ]
+        },
+        {
+          "formula": "{趣味|しゅみ}は N / Vる ことです (Sở thích là...)",
+          "desc": "Danh từ hóa động từ bằng ことに để làm vị ngữ cho câu giới thiệu sở thích.",
+          "examples": [
+            {
+              "f": "{趣味|しゅみ}は{何|なん}ですか。",
+              "r": "Shumi wa nan desu ka.",
+              "vi": "Sở thích của bạn là gì?",
+              "a": {
+                "f": "{音楽|おんがく}を{聞|き}くことです。",
+                "r": "Ongaku o kiku koto desu.",
+                "vi": "Là nghe nhạc ạ."
+              }
+            },
+            {
+              "f": "{私|わたし}の{趣味|しゅみ}は{料理|りょうり}を{作|つく}ることです。",
+              "r": "Watashi no shumi wa ryōri o tsukuru koto desu.",
+              "vi": "Sở thích của tôi là nấu ăn."
+            }
+          ]
+        },
+        {
+          "formula": "V1る / N の {前|まえ}に、V2 (Trước khi làm V1 / Trước N)",
+          "desc": "Dù V2 ở quá khứ hay hiện tại, động từ đứng trước まえに luôn ở thể từ điển (Vる).",
+          "examples": [
+            {
+              "f": "{寝|ね}る{前|まえ}に、{歯|は}を{磨|みが}きます。",
+              "r": "Neru mae ni, ha o migakimasu.",
+              "vi": "Trước khi đi ngủ, tôi đánh răng."
+            },
+            {
+              "f": "{会議|かいぎ}の{前|まえ}に、{資料|しりょう}をコピーしました。",
+              "r": "Kaigi no mae ni, shiryō o kopī shimashita.",
+              "vi": "Trước cuộc họp tôi đã photo tài liệu."
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Với danh từ trước まえに phải có の (食事の前に), còn sau khoảng thời gian không cần の (2年前に)."
+      ]
+    },
+    {
+      "id": "b19",
+      "num": 19,
+      "title": "Thể た: Kinh nghiệm (たことがある) & Liệt kê (たり)",
+      "points": [
+        {
+          "formula": "Vた ことが あります (Đã từng làm gì)",
+          "desc": "Diễn tả kinh nghiệm trong quá khứ (thể た chia y hệt thể て, thay て/で → た/だ). Hỏi \"đã từng chưa?\" dùng ...たことがありますか.",
+          "examples": [
+            {
+              "f": "{日本|にほん}へ{行|い}ったことがありますか。",
+              "r": "Nihon e itta koto ga arimasu ka.",
+              "vi": "Bạn đã từng đi Nhật chưa?",
+              "a": {
+                "f": "はい、１{回|かい}あります。",
+                "r": "Hai, ikkai arimasu.",
+                "vi": "Rồi, tôi đi 1 lần rồi."
+              }
+            },
+            {
+              "f": "すしを{食|た}べたことがありません。",
+              "r": "Sushi o tabeta koto ga arimasen.",
+              "vi": "Tôi chưa từng ăn sushi."
+            }
+          ]
+        },
+        {
+          "formula": "V1たり、V2たり します (Làm những việc như là V1, V2...)",
+          "desc": "Liệt kê vài hành động tiêu biểu (không theo trình tự thời gian). Thì của câu nằm ở します cuối câu.",
+          "examples": [
+            {
+              "f": "{日曜日|にちようび}は{掃除|そうじ}をしたり、{洗濯|せんたく}をしたりします。",
+              "r": "Nichiyōbi wa sōji o shitari, sentaku o shitari shimasu.",
+              "vi": "Chủ nhật tôi thường dọn dẹp, giặt giũ và làm vài việc khác."
+            },
+            {
+              "f": "{休|やす}みの{日|ひ}は何をしますか。",
+              "r": "Yasumi no hi wa nani o shimasu ka.",
+              "vi": "Ngày nghỉ bạn làm gì?",
+              "a": {
+                "f": "{本|ほん}を{読|よ}んだり、テレビを{見|み}たりします。",
+                "r": "Hon o yondari, terebi o mitari shimasu.",
+                "vi": "Tôi đọc sách, xem TV, v.v."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Aい(bỏ い)く / Aな・N に なります (Trở nên / Trở thành)",
+          "desc": "Diễn tả sự biến đổi trạng thái (ấm lên, giỏi hơn, thành bác sĩ...).",
+          "examples": [
+            {
+              "f": "{暖|あたた}かくなりましたね。",
+              "r": "Atatakaku narimashita ne.",
+              "vi": "Trời ấm lên rồi nhỉ."
+            },
+            {
+              "f": "{日本語|にほんご}が{上手|じょうず}になりました。",
+              "r": "Nihongo ga jōzu ni narimashita.",
+              "vi": "Tiếng Nhật đã giỏi hơn rồi."
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Không quên します ở cuối mẫu V1たり V2たりします (quá khứ: しました).",
+        "Kinh nghiệm trong quá khứ dùng Vたことがあります (cả đời từng thử), khác với việc vừa làm hôm qua (昨日食べました)."
+      ]
+    },
+    {
+      "id": "b20",
+      "num": 20,
+      "title": "Thể thông thường (普通形) trong giao tiếp thân mật",
+      "points": [
+        {
+          "formula": "Cách đổi sang Thể thông thường (Động từ & Tính từ)",
+          "desc": "Dùng với bạn bè, gia đình hoặc đứng trước các mẫu câu N5 bài 21–23: Vます→Vる / Vません→Vない / Vました→Vた / Vませんでした→Vなかった. Tính từ い bỏ です; Aな & N đổi です→だ, じゃありません→じゃない, でした→だった.",
+          "examples": [
+            {
+              "f": "{明日|あした}、{パーティー}に{行|い}く？",
+              "r": "Ashita, pātī ni iku?",
+              "vi": "Ngày mai cậu có đi tiệc không?",
+              "a": {
+                "f": "うん、{行|い}く。",
+                "r": "Un, iku.",
+                "vi": "Ừ, tớ đi."
+              }
+            },
+            {
+              "f": "もう{昼|ひる}ご{飯|はん}を{食|た}べた？",
+              "r": "Mō hirugohan o tabeta?",
+              "vi": "Cậu ăn cơm trưa chưa?",
+              "a": {
+                "f": "ううん、まだ。",
+                "r": "Uun, mada.",
+                "vi": "Chưa, vẫn chưa ăn."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Câu hỏi & Lược trợ từ trong văn nói thân mật",
+          "desc": "Bỏ か ở cuối câu hỏi, chỉ cần lên giọng ở cuối câu. Trong câu thân mật với N/Aな thường bỏ だ ở câu hỏi để nghe tự nhiên hơn.",
+          "examples": [
+            {
+              "f": "このラーメン、おいしい？",
+              "r": "Kono rāmen, oishii?",
+              "vi": "Món ramen này ngon không?",
+              "a": {
+                "f": "うん、すごくおいしいよ。",
+                "r": "Un, sugoku oishii yo.",
+                "vi": "Ừ, ngon cực kỳ luôn."
+              }
+            },
+            {
+              "f": "{今|いま}、{暇|ひま}？",
+              "r": "Ima, hima?",
+              "vi": "Giờ cậu có rảnh không?",
+              "a": {
+                "f": "ううん、ちょっと{忙|いそが}しい。",
+                "r": "Uun, chotto isogashii.",
+                "vi": "Không, tớ hơi bận chút."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Không dùng だ trong câu hỏi thân mật (hỏi: 今暇？, KHÔNG hỏi: 今暇だ？)."
+      ]
+    },
+    {
+      "id": "b21",
+      "num": 21,
+      "title": "Ý kiến (と思います), Trích dẫn (と言いました) & Xác nhận (でしょう)",
+      "points": [
+        {
+          "formula": "[Thể thông thường] と {思|おも}います (Tôi nghĩ rằng...)",
+          "desc": "Đưa ra suy nghĩ hoặc phán đoán của người nói. Chú ý: với N và Aな vẫn phải giữ だ trước と.",
+          "examples": [
+            {
+              "f": "{明日|あした}は{雨|あめ}が{降|ふ}ると{思|おも}います。",
+              "r": "Ashita wa ame ga furu to omoimasu.",
+              "vi": "Tôi nghĩ ngày mai trời sẽ mưa."
+            },
+            {
+              "f": "{日本|にほん}の{物価|ぶっか}は{高|たか}いと{思|おも}いますか。",
+              "r": "Nihon no bukka wa takai to omoimasu ka.",
+              "vi": "Bạn có nghĩ vật giá ở Nhật đắt không?",
+              "a": {
+                "f": "はい、そう{思|おも}います。",
+                "r": "Hai, sō omoimasu.",
+                "vi": "Vâng, tôi nghĩ vậy."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "[Câu / Thể thông thường] と {言|い}いました (Đã nói rằng...)",
+          "desc": "Trích dẫn trực tiếp (đặt trong 「...」) hoặc gián tiếp (dùng thể thông thường + と).",
+          "examples": [
+            {
+              "f": "{田中|たなか}さんは「お{先|さき}に{失礼|しつれい}します」と{言|い}いました。",
+              "r": "Tanaka-san wa \"Osaki ni shitsurei shimasu\" to iimashita.",
+              "vi": "Anh Tanaka nói \"Tôi xin phép về trước\"."
+            },
+            {
+              "f": "{社長|しゃちょう}は{来週|らいしゅう}{出張|しゅっちょう}すると{言|い}っていました。",
+              "r": "Shachō wa raishū shutchō suru to itte imashita.",
+              "vi": "Giám đốc nói là tuần sau sẽ đi công tác."
+            }
+          ]
+        },
+        {
+          "formula": "[Thể thông thường (N/Aな bỏ だ)] でしょう？ (Đúng không? / Chắc là... nhỉ?)",
+          "desc": "Hỏi xác nhận điều người nghe cũng biết, lên giọng nhẹ ở cuối câu.",
+          "examples": [
+            {
+              "f": "{明日|あした}、{会議|かいぎ}があるでしょう？",
+              "r": "Ashita, kaigi ga aru deshō?",
+              "vi": "Ngày mai có cuộc họp đúng không?",
+              "a": {
+                "f": "ええ、１０{時|じ}からです。",
+                "r": "Ee, jū-ji kara desu.",
+                "vi": "Vâng, từ 10 giờ ạ."
+              }
+            },
+            {
+              "f": "ベトナムのコーヒーはおいしいでしょう？",
+              "r": "Betonamu no kōhī wa oishii deshō?",
+              "vi": "Cà phê Việt Nam ngon đúng không?",
+              "a": {
+                "f": "はい、とてもおいしいです。",
+                "r": "Hai, totemo oishii desu.",
+                "vi": "Vâng, rất ngon ạ."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Trước と思います phải có だ với N/Aな (便利だと思います), nhưng trước でしょう？ lại BỎ だ (便利でしょう？)."
+      ]
+    },
+    {
+      "id": "b22",
+      "num": 22,
+      "title": "Mệnh đề bổ nghĩa danh từ",
+      "points": [
+        {
+          "formula": "[Mệnh đề thể thông thường (N の / Aな な)] + Danh từ",
+          "desc": "Dùng cả một cụm động từ/tính từ đặt TRƯỚC danh từ để bổ nghĩa cho danh từ đó (giống \"cái mà tôi đã mua hôm qua\").",
+          "examples": [
+            {
+              "f": "これは{昨日|きのう}{買|か}った本です。",
+              "r": "Kore wa kinō katta hon desu.",
+              "vi": "Đây là quyển sách mà hôm qua tôi đã mua."
+            },
+            {
+              "f": "あそこに{立|た}っている{人|ひと}はだれですか。",
+              "r": "Asoko ni tatte iru hito wa dare desu ka.",
+              "vi": "Người đang đứng ở đằng kia là ai vậy?",
+              "a": {
+                "f": "{営業部|えいぎょうぶ}の{佐藤|さとう}さんです。",
+                "r": "Eigyōbu no Satō-san desu.",
+                "vi": "Là chị Sato ở phòng Kinh doanh."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Chủ ngữ trong mệnh đề bổ nghĩa dùng が (không dùng は)",
+          "desc": "Khi cụm bổ nghĩa có chủ ngữ riêng, trợ từ của chủ ngữ đó là が.",
+          "examples": [
+            {
+              "f": "ミラーさんが{住|す}んでいるマンションは{駅|えき}の{近|ちか}くです。",
+              "r": "Mirā-san ga sunde iru manshon wa eki no chikaku desu.",
+              "vi": "Chung cư mà anh Miller đang sống ở gần nhà ga."
+            },
+            {
+              "f": "{私|わたし}が{作|つく}ったケーキを食べてください。",
+              "r": "Watashi ga tsukutta kēki o tabete kudasai.",
+              "vi": "Hãy ăn thử chiếc bánh tôi đã làm nhé."
+            }
+          ]
+        },
+        {
+          "formula": "N + Vる {時間|じかん} / {約束|やくそく} / {用事|ようじ}",
+          "desc": "Mệnh đề bổ nghĩa đi với các danh từ trừu tượng chỉ thời gian, cuộc hẹn, việc bận.",
+          "examples": [
+            {
+              "f": "{朝ご飯|あさごはん}を{食|た}べる{時間|じかん}がありません。",
+              "r": "Asagohan o taberu jikan ga arimasen.",
+              "vi": "Tôi không có thời gian ăn sáng."
+            },
+            {
+              "f": "{今日|きょう}は{友達|ともだち}に{会|あ}う{約束|やくそく}があります。",
+              "r": "Kyō wa tomodachi ni au yakusoku ga arimasu.",
+              "vi": "Hôm nay tôi có hẹn gặp bạn."
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Động từ trong mệnh đề bổ nghĩa tuyệt đối KHÔNG chia thể ます (sai: 私が買いました本 → đúng: 私が買った本).",
+        "Chủ ngữ trong mệnh đề bổ nghĩa dùng が thay vì は."
+      ]
+    },
+    {
+      "id": "b23",
+      "num": 23,
+      "title": "Mệnh đề thời gian (とき) & Chỉ đường / Tất yếu (と)",
+      "points": [
+        {
+          "formula": "Vる / Vた / Vない / Aい / Aな な / N の + とき (Khi...)",
+          "desc": "Diễn tả thời điểm hành động. Vる とき: trước khi hoặc lúc sắp làm; Vた とき: sau khi làm xong.",
+          "examples": [
+            {
+              "f": "{日本|にほん}へ{行|い}くとき、カメラを{買|か}いました。",
+              "r": "Nihon e iku toki, kamera o kaimashita.",
+              "vi": "Khi đi Nhật (trước lúc sang), tôi đã mua máy ảnh."
+            },
+            {
+              "f": "{暇|ひま}なとき、よくゲームをします。",
+              "r": "Hima na toki, yoku gēmu o shimasu.",
+              "vi": "Khi rảnh rỗi tôi hay chơi game."
+            }
+          ]
+        },
+        {
+          "formula": "Vる と、〜 (Hễ... là... / Cứ... thì...)",
+          "desc": "Diễn tả kết quả tự nhiên tất yếu (mùa xuân đến thì hoa nở, bấm nút thì máy chạy) hoặc dùng để chỉ đường.",
+          "examples": [
+            {
+              "f": "このボタンを{押|お}すと、お{釣|つ}りが{出|で}ます。",
+              "r": "Kono botan o osu to, otsuri ga demasu.",
+              "vi": "Hễ bấm nút này thì tiền thừa sẽ ra."
+            },
+            {
+              "f": "{駅|えき}はどこですか。",
+              "r": "Eki wa doko desu ka.",
+              "vi": "Nhà ga ở đâu vậy ạ?",
+              "a": {
+                "f": "まっすぐ{行|い}くと、{右|みぎ}にあります。",
+                "r": "Massugu iku to, migi ni arimasu.",
+                "vi": "Cứ đi thẳng rồi rẽ/nhìn bên phải là thấy ạ."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Vế sau của と KHÔNG dùng câu rủ rê, mệnh lệnh hay mong muốn (không nói 押すと、行こう / 押すと、てください)."
+      ]
+    },
+    {
+      "id": "b24",
+      "num": 24,
+      "title": "Cho và Nhận hành động (あげます・もらいます・くれます)",
+      "points": [
+        {
+          "formula": "くれます (Ai đó tặng/cho TÔI hoặc người nhà tôi)",
+          "desc": "Khác với あげます (tôi cho người khác), くれます chỉ dùng khi người khác cho bản thân mình (hoặc gia đình mình).",
+          "examples": [
+            {
+              "f": "{佐藤|さとう}さんがお{土産|みやげ}をくれました。",
+              "r": "Satō-san ga omiyage o kuremashita.",
+              "vi": "Chị Sato đã tặng quà cho tôi."
+            },
+            {
+              "f": "だれがこれをくれましたか。",
+              "r": "Dare ga kore o kuremashita ka.",
+              "vi": "Ai đã cho bạn cái này vậy?",
+              "a": {
+                "f": "{部長|ぶちょう}がくれました。",
+                "r": "Buchō ga kuremashita.",
+                "vi": "Trưởng phòng đã cho tôi ạ."
+              }
+            }
+          ]
+        },
+        {
+          "formula": "Vて あげます / Vて もらいます / Vて くれます (Làm giúp / Nhờ làm / Được làm giúp)",
+          "desc": "Ghép Vて với động từ cho nhận để diễn tả ơn huệ hành động: Vてあげます (tôi làm giúp ai), Vてもらいます (tôi được ai làm giúp / nhờ ai), Vてくれます (ai đó chủ động làm giúp tôi).",
+          "examples": [
+            {
+              "f": "{田中|たなか}さんに{日本語|にほんご}を{教|おし}えてもらいました。",
+              "r": "Tanaka-san ni Nihongo o oshiete moraimashita.",
+              "vi": "Tôi đã được anh Tanaka dạy tiếng Nhật cho."
+            },
+            {
+              "f": "{友達|ともだち}が{駅|えき}まで{送|おく}ってくれました。",
+              "r": "Tomodachi ga eki made okutte kuremashita.",
+              "vi": "Bạn tôi đã đưa tôi ra tận nhà ga."
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "Tuyệt đối không dùng くれます khi \"tôi cho bạn\" — khi tôi là người cho luôn dùng あげます.",
+        "Trong Vてもらいます, người thực hiện hành động đi với trợ từ に (田中さんに直してもらいました)."
+      ]
+    },
+    {
+      "id": "b25",
+      "num": 25,
+      "title": "Điều kiện giả định (たら) & Nhượng bộ (ても)",
+      "points": [
+        {
+          "formula": "[Thể た] ら、〜 / N・Aな だったら / Aい かったら (Nếu... / Sau khi...)",
+          "desc": "Đặt giả định \"nếu...\" hoặc thời điểm hoàn thành \"sau khi... xong thì...\". Chia từ thể quá khứ thông thường + ら.",
+          "examples": [
+            {
+              "f": "{時間|じかん}があったら、{映画|えいが}を{見|み}に{行|い}きませんか。",
+              "r": "Jikan ga attara, eiga o mi ni ikimasen ka.",
+              "vi": "Nếu có thời gian, đi xem phim không?",
+              "a": {
+                "f": "いいですね。{行|い}きましょう。",
+                "r": "Ii desu ne. Ikimashō.",
+                "vi": "Hay đấy. Đi thôi."
+              }
+            },
+            {
+              "f": "駅に{着|つ}いたら、{電話|でんわ}してください。",
+              "r": "Eki ni tsuitara, denwa shite kudasai.",
+              "vi": "Khi nào tới ga thì gọi điện cho tôi nhé."
+            }
+          ]
+        },
+        {
+          "formula": "Vて / Aい くて / Aな・N で + も、〜 (Dù... nhưng vẫn...)",
+          "desc": "Diễn tả sự nhượng bộ trái với dự đoán: \"cho dù A thì vẫn B\".",
+          "examples": [
+            {
+              "f": "{雨|あめ}が{降|ふ}っても、{出|で}かけます。",
+              "r": "Ame ga futte mo, dekakemasu.",
+              "vi": "Dù trời có mưa tôi vẫn ra ngoài."
+            },
+            {
+              "f": "{高|たか}くても、これを{買|か}いたいです。",
+              "r": "Takakute mo, kore o kaitai desu.",
+              "vi": "Dù có đắt tôi vẫn muốn mua cái này."
+            }
+          ]
+        },
+        {
+          "formula": "もし 〜 たら / いくら 〜 ても",
+          "desc": "Phó từ nhấn mạnh đi kèm: もし (giả sử nếu...) đi với たら; いくら (dù bao nhiêu đi nữa...) đi với ても.",
+          "examples": [
+            {
+              "f": "もし{１億円|いちおくえん}あったら、{何|なに}をしますか。",
+              "r": "Moshi ichioku-en attara, nani o shimasu ka.",
+              "vi": "Nếu giả sử có 100 triệu yên, bạn sẽ làm gì?",
+              "a": {
+                "f": "{世界|せかい}を{旅行|りょこう}したいです。",
+                "r": "Sekai o ryokō shitai desu.",
+                "vi": "Tôi muốn đi du lịch vòng quanh thế giới."
+              }
+            }
+          ]
+        }
+      ],
+      "traps": [
+        "たら dùng được cả với vế sau là mệnh lệnh/nhờ vả/rủ rê (khác với と ở Bài 23).",
+        "Nối với danh từ / tính từ な ở mẫu nhượng bộ dùng でも (VD: 日曜日でも働きます)."
+      ]
     }
   ]
 }

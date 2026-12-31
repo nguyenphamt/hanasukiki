@@ -2587,7 +2587,7 @@ route('settings', v => {
           ${App.errors.length ? App.errors.map(e => `<div style="font-size:.75rem;margin:2px 0;word-break:break-word">• ${esc(e)}</div>`).join('') + '<button class="btn sm" id="copyErr" style="margin-top:6px">📋 Copy nhật ký</button>' : '<small class="muted">Không có lỗi nào trong phiên này.</small>'}
         </div>
       </details>
-      <p class="muted center"><small>Phiên bản 1.2.1 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.2.2 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
