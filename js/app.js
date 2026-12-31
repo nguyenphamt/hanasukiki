@@ -24,7 +24,7 @@ function buzz(pat = 15) {
 }
 
 /* ---------------- Dữ liệu ---------------- */
-const D = { kana: null, ja: null, vocab: null, grammar: null, particles: null, en: null };
+const D = { kana: null, ja: null, vocab: null, minnaVocab: null, grammar: null, particles: null, en: null };
 const hira2kata = s => s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 const kata2hira = s => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
@@ -52,8 +52,15 @@ function buildKana(raw) {
 
 async function loadData() {
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-  const [k, j, v, g, pt, e] = await Promise.all([get('data/ja-kana.json'), get('data/ja-phrases.json'), get('data/ja-vocab.json'), get('data/ja-grammar.json'), get('data/ja-particles.json'), get('data/en-real.json')]);
-  D.kana = buildKana(k); D.ja = j; D.vocab = v; D.grammar = g; D.particles = pt; D.en = e;
+  const [k, j, v, mv, g, pt, e] = await Promise.all([get('data/ja-kana.json'), get('data/ja-phrases.json'), get('data/ja-vocab.json'), get('data/ja-minna-vocab.json'), get('data/ja-grammar.json'), get('data/ja-particles.json'), get('data/en-real.json')]);
+  D.kana = buildKana(k); D.ja = j; D.vocab = v; D.minnaVocab = mv; D.grammar = g; D.particles = pt; D.en = e;
+}
+function minnaWords(bid) {
+  const ls = (D.minnaVocab && D.minnaVocab.lessons) || {};
+  if (bid && bid !== 'all') return ls[bid] || [];
+  const out = [];
+  for (const k of Object.keys(ls).sort()) for (const w of ls[k]) out.push({ ...w, lesson: k });
+  return out;
 }
 
 const lessonsOf = lang => Store.data.lessons.filter(l => l.lang === lang);
@@ -81,6 +88,7 @@ function findItem(key) {
   if (type === 'enR') return enItems('reflex').find(x => x.id === id);
   if (type === 'ja') return jaPhrases().find(x => x.id === id);
   if (type === 'jv') return (D.vocab && D.vocab.words || []).find(x => x.id === id);
+  if (type === 'mn') return minnaWords('all').find(x => x.id === id) || null;
   if (type === 'mv') return (Store.data.myVocab || []).find(x => x.id === id);
   if (type === 'gr') {
     const [lid, pi, ei] = id.split('.');
@@ -391,6 +399,8 @@ route('', v => {
     <div class="grid2 home-grid">
       ${tile('#/ja/kana', 'あ', 'Bảng chữ cái', 'Hiragana · Katakana', 'compact')}
       ${tile('#/ja/quiz', '🎯', 'Quiz phản xạ', 'Nhận chữ 2–3 giây', 'compact')}
+      ${tile('#/ja/minna-vocab', '📖', 'Từ vựng Minna', '25 bài · Flashcard & Quiz', 'compact')}
+      ${tile('#/ja/jlpt-mock', '🏆', 'Thi thử JLPT N5', '30 câu · 25 phút · 3 phần', 'compact')}
       ${tile('#/ja/pairs', '👂', 'Trường âm & っ', 'obasan / obaasan', 'compact')}
       ${tile('#/ja/phrases', '💬', 'Mẫu câu sống còn', 'Công sở & đời sống', 'compact')}
     </div>
@@ -408,6 +418,11 @@ route('', v => {
     for (const w of ((D.vocab && D.vocab.words) || [])) {
       if ([w.k, w.r, w.en, w.vi].some(x => String(x || '').toLowerCase().includes(s)))
         push('N5', w.k, `${w.r} · ${w.vi}`, w.k, JA);
+    }
+    for (const w of minnaWords('all')) {
+      const f = furi(w.f);
+      if ([f.plain, f.kana, w.r, w.en, w.vi].some(x => String(x || '').toLowerCase().includes(s)))
+        push(`Minna B${parseInt(w.lesson.slice(1), 10)}`, f.plain, `${w.r} · ${w.vi}`, f.plain, JA, `#/ja/minna-vocab?b=${w.lesson}`);
     }
     for (const p of ((D.ja && D.ja.phrases) || [])) {
       const f = furi(p.f);
@@ -666,10 +681,12 @@ route('ja', v => {
       ${tile('#/ja/quiz', '🎯', 'Chặng 1 · Quiz phản xạ', 'Chọn nhanh trong 2–3 giây, tự ưu tiên chữ hay sai.')}
       ${tile('#/ja/pairs', '👂', 'Chặng 2 · Trường âm & âm ngắt っ', 'obasan ≠ obaasan, kite ≠ kitte, byōin ≠ biyōin.')}
       ${tile('#/ja/vocab', '🃏', 'Chặng 2 · Từ vựng N5 & Flashcard', '120 từ cốt lõi theo chủ đề, lật thẻ Flashcard & đẩy vào lịch ôn SRS.')}
+      ${tile('#/ja/minna-vocab', '📖', 'Chặng 2 · Từ vựng Minna N5 (Bài 1–25)', `Trọn bộ ${minnaWords('all').length} từ vựng theo sát 25 bài Minna: Flashcard, Danh sách & Quiz từng bài.`)}
       ${tile('#/ja/grammar', '📘', `Chặng 2 · Ngữ pháp Minna N5 (Bài 1–${((D.grammar && D.grammar.lessons) || []).length})`, `Công thức ngắn + ví dụ nghe được + bẫy hay sai (${Object.values(Store.data.grammarDone || {}).filter(Boolean).length}/${((D.grammar && D.grammar.lessons) || []).length} bài xong).`)}
       ${tile('#/ja/particles', '🧩', 'Chặng 2 · Điền trợ từ (は・が・を・に・で)', '35 câu ngắn thực tế chọn đúng trợ từ kèm giải thích 1 dòng (100% offline).')}
       ${tile('#/vocab-quiz?src=n5', '🎯', 'Chặng 2 · Quiz trắc nghiệm từ vựng', '10 câu trắc nghiệm 4 đáp án (Từ vựng N5 hoặc Sổ tay của tôi).')}
       ${tile('#/ja/phrases', '💬', 'Chặng 3 · Mẫu câu sống còn', 'Chào hỏi, công sở, konbini, tàu điện… 3 nấc hiển thị Furigana/Romaji.')}
+      ${tile('#/ja/jlpt-mock', '🏆', 'Chặng 4 · Đề thi thử JLPT N5 Mini (30 câu)', '3 phần Từ vựng · Ngữ pháp · Nghe hiểu có bấm giờ 25 phút & chấm điểm chuẩn 180.')}
       ${tile('#/ai', '🤖', 'Chặng 4 · AI Senpai', 'Hội thoại cực chậm N5, giải thích trợ từ は・を・に・で.')}
     </div>
     ${ls.length ? `<h2>📘 Bài học do AI tạo</h2>${ls.map(l => `<a class="card row between" style="color:inherit" href="#/ja/phrases?t=L:${l.id}"><b>${esc(l.title)}</b><span class="pill">${(l.phrases || []).length} câu</span></a>`).join('')}` : ''}`;
@@ -689,18 +706,31 @@ route('ja/grammar', (v, p) => {
     if (!ls) { v.innerHTML = '<div class="card">Chưa có dữ liệu ngữ pháp.</div>'; return; }
     const isDone = !!dm[ls.id];
     const best = (Store.data.grammarScore || {})[ls.id];
+    const mWords = minnaWords(ls.id);
     const idx = lessons.indexOf(ls);
 
     v.innerHTML = `
       <div class="row between" style="margin-bottom:6px">
         <span class="pill">Tiến độ: ${doneCnt}/${lessons.length} bài</span>
         <div class="row" style="gap:6px">
+          <a class="btn sm" href="#/ja/minna-vocab?b=${ls.id}">📖 Từ vựng (${mWords.length})</a>
           <a class="btn sm primary" href="#/ja/grammar-practice?b=${ls.id}">✍️ Luyện tập</a>
           <button class="btn sm ${isDone ? 'ok' : ''}" id="grDone">${isDone ? '✓ Đã học xong bài' : '○ Đánh dấu đã học'}</button>
         </div>
       </div>
       <div class="chips">${lessons.map(l => `<button class="chip ${l.id === ls.id ? 'on' : ''}" data-b="${l.id}">Bài ${l.num}${dm[l.id] ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="card soft"><b>Bài ${ls.num}: ${esc(ls.title)}</b></div>
+      ${mWords.length ? `<details class="card"><summary style="cursor:pointer;font-weight:600">📖 Xem nhanh ${mWords.length} từ vựng Bài ${ls.num}</summary>
+        <div class="stack" style="margin-top:8px;gap:6px">${mWords.map(w => {
+          const fw = furi(w.f);
+          return `<div class="card soft" style="padding:8px 10px">
+            <div class="row between" style="flex-wrap:nowrap">
+              <div style="flex:1;min-width:0"><span class="jp" style="font-size:1.05rem">${fw.html}</span> <small class="romaji">${esc(w.r)}</small><div class="vi" style="font-size:.86rem">${esc(w.en)} · ${esc(w.vi)}</div></div>
+              <div class="row" style="flex:none;gap:4px">${sayBtn(fw.plain, JA, 0.9, '🔊')}${srsBtn('mn:' + w.id)}</div>
+            </div>
+          </div>`;
+        }).join('')}</div>
+      </details>` : ''}
       ${ls.points.map((pt, i) => `
         <div class="card">
           <div class="row between" style="margin-bottom:4px"><span class="pill">Mẫu ${i + 1}</span></div>
@@ -2587,7 +2617,7 @@ route('settings', v => {
           ${App.errors.length ? App.errors.map(e => `<div style="font-size:.75rem;margin:2px 0;word-break:break-word">• ${esc(e)}</div>`).join('') + '<button class="btn sm" id="copyErr" style="margin-top:6px">📋 Copy nhật ký</button>' : '<small class="muted">Không có lỗi nào trong phiên này.</small>'}
         </div>
       </details>
-      <p class="muted center"><small>Phiên bản 1.2.2 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <p class="muted center"><small>Phiên bản 1.3.0 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -2743,4 +2773,4 @@ async function init() {
     }).catch(() => { });
   }
 }
-Object.assign(App, { $, $$, esc, sleep, shuffle, toast, buzz, JA, EN, furi, D, route, onCleanup, setTitle, sayBtn, srsBtn, aiKeyCard, findItem, init });
+Object.assign(App, { $, $$, esc, sleep, shuffle, toast, buzz, JA, EN, furi, D, route, onCleanup, setTitle, sayBtn, srsBtn, chips, bindMic, bindSwipe, resultHtml, aiKeyCard, findItem, minnaWords, init });

@@ -1,0 +1,3162 @@
+{
+  "lessons": {
+    "b01": [
+      {
+        "id": "m01_01",
+        "f": "{私|わたし}",
+        "r": "watashi",
+        "en": "I / me",
+        "vi": "tôi"
+      },
+      {
+        "id": "m01_02",
+        "f": "{先生|せんせい}",
+        "r": "sensei",
+        "en": "teacher",
+        "vi": "giáo viên"
+      },
+      {
+        "id": "m01_03",
+        "f": "{教師|きょうし}",
+        "r": "kyōshi",
+        "en": "teacher (job)",
+        "vi": "giáo viên (nghề nghiệp)"
+      },
+      {
+        "id": "m01_04",
+        "f": "{学生|がくせい}",
+        "r": "gakusei",
+        "en": "student",
+        "vi": "học sinh / sinh viên"
+      },
+      {
+        "id": "m01_05",
+        "f": "{会社員|かいしゃいん}",
+        "r": "kaishain",
+        "en": "company employee",
+        "vi": "nhân viên công ty"
+      },
+      {
+        "id": "m01_06",
+        "f": "{社員|しゃいん}",
+        "r": "shain",
+        "en": "employee of ~",
+        "vi": "nhân viên của ~"
+      },
+      {
+        "id": "m01_07",
+        "f": "{銀行員|ぎんこういん}",
+        "r": "ginkōin",
+        "en": "bank employee",
+        "vi": "nhân viên ngân hàng"
+      },
+      {
+        "id": "m01_08",
+        "f": "{医者|いしゃ}",
+        "r": "isha",
+        "en": "doctor",
+        "vi": "bác sĩ"
+      },
+      {
+        "id": "m01_09",
+        "f": "{研究者|けんきゅうしゃ}",
+        "r": "kenkyūsha",
+        "en": "researcher",
+        "vi": "nhà nghiên cứu"
+      },
+      {
+        "id": "m01_10",
+        "f": "{大学|だいがく}",
+        "r": "daigaku",
+        "en": "university",
+        "vi": "trường đại học"
+      },
+      {
+        "id": "m01_11",
+        "f": "{病院|びょういん}",
+        "r": "byōin",
+        "en": "hospital",
+        "vi": "bệnh viện"
+      },
+      {
+        "id": "m01_12",
+        "f": "だれ",
+        "r": "dare",
+        "en": "who",
+        "vi": "ai"
+      },
+      {
+        "id": "m01_13",
+        "f": "{何歳|なんさい}",
+        "r": "nansai",
+        "en": "how old",
+        "vi": "mấy tuổi"
+      },
+      {
+        "id": "m01_14",
+        "f": "はい",
+        "r": "hai",
+        "en": "yes",
+        "vi": "vâng / có"
+      },
+      {
+        "id": "m01_15",
+        "f": "いいえ",
+        "r": "iie",
+        "en": "no",
+        "vi": "không"
+      },
+      {
+        "id": "m01_16",
+        "f": "{失礼|しつれい}ですが",
+        "r": "shitsurei desu ga",
+        "en": "excuse me, but",
+        "vi": "xin lỗi cho hỏi"
+      },
+      {
+        "id": "m01_17",
+        "f": "お{名前|なまえ}は？",
+        "r": "onamae wa?",
+        "en": "what is your name?",
+        "vi": "tên anh/chị là gì?"
+      },
+      {
+        "id": "m01_18",
+        "f": "{初|はじ}めまして",
+        "r": "hajimemashite",
+        "en": "nice to meet you",
+        "vi": "rất hân hạnh được gặp"
+      }
+    ],
+    "b02": [
+      {
+        "id": "m02_01",
+        "f": "これ",
+        "r": "kore",
+        "en": "this",
+        "vi": "cái này"
+      },
+      {
+        "id": "m02_02",
+        "f": "それ",
+        "r": "sore",
+        "en": "that (near you)",
+        "vi": "cái đó"
+      },
+      {
+        "id": "m02_03",
+        "f": "あれ",
+        "r": "are",
+        "en": "that (over there)",
+        "vi": "cái kia"
+      },
+      {
+        "id": "m02_04",
+        "f": "{本|ほん}",
+        "r": "hon",
+        "en": "book",
+        "vi": "sách"
+      },
+      {
+        "id": "m02_05",
+        "f": "{辞書|じしょ}",
+        "r": "jisho",
+        "en": "dictionary",
+        "vi": "từ điển"
+      },
+      {
+        "id": "m02_06",
+        "f": "{雑誌|ざっし}",
+        "r": "zasshi",
+        "en": "magazine",
+        "vi": "tạp chí"
+      },
+      {
+        "id": "m02_07",
+        "f": "{新聞|しんぶん}",
+        "r": "shinbun",
+        "en": "newspaper",
+        "vi": "báo"
+      },
+      {
+        "id": "m02_08",
+        "f": "{手帳|てちょう}",
+        "r": "techō",
+        "en": "pocket notebook",
+        "vi": "sổ tay"
+      },
+      {
+        "id": "m02_09",
+        "f": "{名刺|めいし}",
+        "r": "meishi",
+        "en": "business card",
+        "vi": "danh thiếp"
+      },
+      {
+        "id": "m02_10",
+        "f": "{鉛筆|えんぴつ}",
+        "r": "enpitsu",
+        "en": "pencil",
+        "vi": "bút chì"
+      },
+      {
+        "id": "m02_11",
+        "f": "{時計|とけい}",
+        "r": "tokei",
+        "en": "watch / clock",
+        "vi": "đồng hồ"
+      },
+      {
+        "id": "m02_12",
+        "f": "{傘|かさ}",
+        "r": "kasa",
+        "en": "umbrella",
+        "vi": "ô / dù"
+      },
+      {
+        "id": "m02_13",
+        "f": "かばん",
+        "r": "kaban",
+        "en": "bag",
+        "vi": "cặp sách / túi"
+      },
+      {
+        "id": "m02_14",
+        "f": "{鍵|かぎ}",
+        "r": "kagi",
+        "en": "key",
+        "vi": "chìa khóa"
+      },
+      {
+        "id": "m02_15",
+        "f": "{車|くるま}",
+        "r": "kuruma",
+        "en": "car",
+        "vi": "ô tô"
+      },
+      {
+        "id": "m02_16",
+        "f": "{机|つくえ}",
+        "r": "tsukue",
+        "en": "desk",
+        "vi": "cái bàn"
+      },
+      {
+        "id": "m02_17",
+        "f": "いす",
+        "r": "isu",
+        "en": "chair",
+        "vi": "cái ghế"
+      },
+      {
+        "id": "m02_18",
+        "f": "お{土産|みやげ}",
+        "r": "omiyage",
+        "en": "souvenir / gift",
+        "vi": "quà lưu niệm"
+      }
+    ],
+    "b03": [
+      {
+        "id": "m03_01",
+        "f": "ここ",
+        "r": "koko",
+        "en": "here",
+        "vi": "ở đây"
+      },
+      {
+        "id": "m03_02",
+        "f": "そこ",
+        "r": "soko",
+        "en": "there",
+        "vi": "ở đó"
+      },
+      {
+        "id": "m03_03",
+        "f": "あそこ",
+        "r": "asoko",
+        "en": "over there",
+        "vi": "ở đằng kia"
+      },
+      {
+        "id": "m03_04",
+        "f": "{教室|きょうしつ}",
+        "r": "kyōshitsu",
+        "en": "classroom",
+        "vi": "phòng học"
+      },
+      {
+        "id": "m03_05",
+        "f": "{食堂|しょくどう}",
+        "r": "shokudō",
+        "en": "cafeteria / dining hall",
+        "vi": "nhà ăn / căng tin"
+      },
+      {
+        "id": "m03_06",
+        "f": "{事務所|じむしょ}",
+        "r": "jimusho",
+        "en": "office",
+        "vi": "văn phòng"
+      },
+      {
+        "id": "m03_07",
+        "f": "{会議室|かいぎしつ}",
+        "r": "kaigishitsu",
+        "en": "meeting room",
+        "vi": "phòng họp"
+      },
+      {
+        "id": "m03_08",
+        "f": "{受付|うけつけ}",
+        "r": "uketsuke",
+        "en": "reception desk",
+        "vi": "quầy lễ tân"
+      },
+      {
+        "id": "m03_09",
+        "f": "{部屋|へや}",
+        "r": "heya",
+        "en": "room",
+        "vi": "căn phòng"
+      },
+      {
+        "id": "m03_10",
+        "f": "トイレ",
+        "r": "toire",
+        "en": "restroom / toilet",
+        "vi": "nhà vệ sinh"
+      },
+      {
+        "id": "m03_11",
+        "f": "{階段|かいだん}",
+        "r": "kaidan",
+        "en": "stairs",
+        "vi": "cầu thang"
+      },
+      {
+        "id": "m03_12",
+        "f": "エレベーター",
+        "r": "erebētā",
+        "en": "elevator",
+        "vi": "thang máy"
+      },
+      {
+        "id": "m03_13",
+        "f": "{国|くに}",
+        "r": "kuni",
+        "en": "country",
+        "vi": "đất nước"
+      },
+      {
+        "id": "m03_14",
+        "f": "{会社|かいしゃ}",
+        "r": "kaisha",
+        "en": "company",
+        "vi": "công ty"
+      },
+      {
+        "id": "m03_15",
+        "f": "{家|いえ}",
+        "r": "ie",
+        "en": "house / home",
+        "vi": "nhà"
+      },
+      {
+        "id": "m03_16",
+        "f": "{靴|くつ}",
+        "r": "kutsu",
+        "en": "shoes",
+        "vi": "giày"
+      },
+      {
+        "id": "m03_17",
+        "f": "ネクタイ",
+        "r": "nekutai",
+        "en": "necktie",
+        "vi": "cà vạt"
+      },
+      {
+        "id": "m03_18",
+        "f": "いくら",
+        "r": "ikura",
+        "en": "how much",
+        "vi": "bao nhiêu tiền"
+      }
+    ],
+    "b04": [
+      {
+        "id": "m04_01",
+        "f": "{起|お}きます",
+        "r": "okimasu",
+        "en": "wake up",
+        "vi": "thức dậy"
+      },
+      {
+        "id": "m04_02",
+        "f": "{寝|ね}ます",
+        "r": "nemasu",
+        "en": "sleep / go to bed",
+        "vi": "ngủ"
+      },
+      {
+        "id": "m04_03",
+        "f": "{働|はたら}きます",
+        "r": "hatarakimasu",
+        "en": "work",
+        "vi": "làm việc"
+      },
+      {
+        "id": "m04_04",
+        "f": "{休|やす}みます",
+        "r": "yasumimasu",
+        "en": "rest / take a day off",
+        "vi": "nghỉ ngơi"
+      },
+      {
+        "id": "m04_05",
+        "f": "{勉強|べんきょう}します",
+        "r": "benkyō shimasu",
+        "en": "study",
+        "vi": "học"
+      },
+      {
+        "id": "m04_06",
+        "f": "{終|お}わります",
+        "r": "owarimasu",
+        "en": "finish",
+        "vi": "kết thúc / xong"
+      },
+      {
+        "id": "m04_07",
+        "f": "デパート",
+        "r": "depāto",
+        "en": "department store",
+        "vi": "trung tâm thương mại"
+      },
+      {
+        "id": "m04_08",
+        "f": "{銀行|ぎんこう}",
+        "r": "ginkō",
+        "en": "bank",
+        "vi": "ngân hàng"
+      },
+      {
+        "id": "m04_09",
+        "f": "{郵便局|ゆうびんきょく}",
+        "r": "yūbinkyoku",
+        "en": "post office",
+        "vi": "bưu điện"
+      },
+      {
+        "id": "m04_10",
+        "f": "{図書館|としょかん}",
+        "r": "toshokan",
+        "en": "library",
+        "vi": "thư viện"
+      },
+      {
+        "id": "m04_11",
+        "f": "{美術館|びじゅつかん}",
+        "r": "bijutsukan",
+        "en": "art museum",
+        "vi": "bảo tàng mỹ thuật"
+      },
+      {
+        "id": "m04_12",
+        "f": "{今|いま}",
+        "r": "ima",
+        "en": "now",
+        "vi": "bây giờ"
+      },
+      {
+        "id": "m04_13",
+        "f": "{何時|なんじ}",
+        "r": "nanji",
+        "en": "what time",
+        "vi": "mấy giờ"
+      },
+      {
+        "id": "m04_14",
+        "f": "{朝|あさ}",
+        "r": "asa",
+        "en": "morning",
+        "vi": "buổi sáng"
+      },
+      {
+        "id": "m04_15",
+        "f": "{昼|ひる}",
+        "r": "hiru",
+        "en": "noon / daytime",
+        "vi": "buổi trưa"
+      },
+      {
+        "id": "m04_16",
+        "f": "{晩|ばん}",
+        "r": "ban",
+        "en": "evening / night",
+        "vi": "buổi tối"
+      },
+      {
+        "id": "m04_17",
+        "f": "{昨日|きのう}",
+        "r": "kinō",
+        "en": "yesterday",
+        "vi": "hôm qua"
+      },
+      {
+        "id": "m04_18",
+        "f": "{明日|あした}",
+        "r": "ashita",
+        "en": "tomorrow",
+        "vi": "ngày mai"
+      }
+    ],
+    "b05": [
+      {
+        "id": "m05_01",
+        "f": "{行|い}きます",
+        "r": "ikimasu",
+        "en": "go",
+        "vi": "đi"
+      },
+      {
+        "id": "m05_02",
+        "f": "{来|き}ます",
+        "r": "kimasu",
+        "en": "come",
+        "vi": "đến"
+      },
+      {
+        "id": "m05_03",
+        "f": "{帰|かえ}ります",
+        "r": "kaerimasu",
+        "en": "return / go home",
+        "vi": "về"
+      },
+      {
+        "id": "m05_04",
+        "f": "{学校|がっこう}",
+        "r": "gakkō",
+        "en": "school",
+        "vi": "trường học"
+      },
+      {
+        "id": "m05_05",
+        "f": "スーパー",
+        "r": "sūpā",
+        "en": "supermarket",
+        "vi": "siêu thị"
+      },
+      {
+        "id": "m05_06",
+        "f": "{駅|えき}",
+        "r": "eki",
+        "en": "station",
+        "vi": "nhà ga"
+      },
+      {
+        "id": "m05_07",
+        "f": "{飛行機|ひこうき}",
+        "r": "hikōki",
+        "en": "airplane",
+        "vi": "máy bay"
+      },
+      {
+        "id": "m05_08",
+        "f": "{船|ふね}",
+        "r": "fune",
+        "en": "ship / boat",
+        "vi": "tàu thủy"
+      },
+      {
+        "id": "m05_09",
+        "f": "{電車|でんしゃ}",
+        "r": "densha",
+        "en": "train",
+        "vi": "tàu điện"
+      },
+      {
+        "id": "m05_10",
+        "f": "{地下鉄|ちかてつ}",
+        "r": "chikatetsu",
+        "en": "subway",
+        "vi": "tàu điện ngầm"
+      },
+      {
+        "id": "m05_11",
+        "f": "{新幹線|しんかんせん}",
+        "r": "shinkansen",
+        "en": "bullet train",
+        "vi": "tàu cao tốc"
+      },
+      {
+        "id": "m05_12",
+        "f": "バス",
+        "r": "basu",
+        "en": "bus",
+        "vi": "xe buýt"
+      },
+      {
+        "id": "m05_13",
+        "f": "タクシー",
+        "r": "takushī",
+        "en": "taxi",
+        "vi": "taxi"
+      },
+      {
+        "id": "m05_14",
+        "f": "{自転車|じてんしゃ}",
+        "r": "jitensha",
+        "en": "bicycle",
+        "vi": "xe đạp"
+      },
+      {
+        "id": "m05_15",
+        "f": "{歩|ある}いて",
+        "r": "aruite",
+        "en": "on foot",
+        "vi": "đi bộ"
+      },
+      {
+        "id": "m05_16",
+        "f": "{友達|ともだち}",
+        "r": "tomodachi",
+        "en": "friend",
+        "vi": "bạn bè"
+      },
+      {
+        "id": "m05_17",
+        "f": "{家族|かぞく}",
+        "r": "kazoku",
+        "en": "family",
+        "vi": "gia đình"
+      },
+      {
+        "id": "m05_18",
+        "f": "{誕生日|たんじょうび}",
+        "r": "tanjōbi",
+        "en": "birthday",
+        "vi": "sinh nhật"
+      }
+    ],
+    "b06": [
+      {
+        "id": "m06_01",
+        "f": "{食|た}べます",
+        "r": "tabemasu",
+        "en": "eat",
+        "vi": "ăn"
+      },
+      {
+        "id": "m06_02",
+        "f": "{飲|の}みます",
+        "r": "nomimasu",
+        "en": "drink",
+        "vi": "uống"
+      },
+      {
+        "id": "m06_03",
+        "f": "{見|み}ます",
+        "r": "mimasu",
+        "en": "see / watch",
+        "vi": "xem / nhìn"
+      },
+      {
+        "id": "m06_04",
+        "f": "{聞|き}きます",
+        "r": "kikimasu",
+        "en": "listen / hear",
+        "vi": "nghe"
+      },
+      {
+        "id": "m06_05",
+        "f": "{読|よ}みます",
+        "r": "yomimasu",
+        "en": "read",
+        "vi": "đọc"
+      },
+      {
+        "id": "m06_06",
+        "f": "{書|か}きます",
+        "r": "kakimasu",
+        "en": "write",
+        "vi": "viết"
+      },
+      {
+        "id": "m06_07",
+        "f": "{買|か}います",
+        "r": "kaimasu",
+        "en": "buy",
+        "vi": "mua"
+      },
+      {
+        "id": "m06_08",
+        "f": "{撮|と}ります",
+        "r": "torimasu",
+        "en": "take (a photo)",
+        "vi": "chụp (ảnh)"
+      },
+      {
+        "id": "m06_09",
+        "f": "{会|あ}います",
+        "r": "aimasu",
+        "en": "meet",
+        "vi": "gặp"
+      },
+      {
+        "id": "m06_10",
+        "f": "ご{飯|はん}",
+        "r": "gohan",
+        "en": "meal / cooked rice",
+        "vi": "cơm / bữa ăn"
+      },
+      {
+        "id": "m06_11",
+        "f": "パン",
+        "r": "pan",
+        "en": "bread",
+        "vi": "bánh mì"
+      },
+      {
+        "id": "m06_12",
+        "f": "{卵|たまご}",
+        "r": "tamago",
+        "en": "egg",
+        "vi": "trứng"
+      },
+      {
+        "id": "m06_13",
+        "f": "{肉|にく}",
+        "r": "niku",
+        "en": "meat",
+        "vi": "thịt"
+      },
+      {
+        "id": "m06_14",
+        "f": "{魚|さかな}",
+        "r": "sakana",
+        "en": "fish",
+        "vi": "cá"
+      },
+      {
+        "id": "m06_15",
+        "f": "{野菜|やさい}",
+        "r": "yasai",
+        "en": "vegetable",
+        "vi": "rau củ"
+      },
+      {
+        "id": "m06_16",
+        "f": "{果物|くだもの}",
+        "r": "kudamono",
+        "en": "fruit",
+        "vi": "trái cây"
+      },
+      {
+        "id": "m06_17",
+        "f": "{水|みず}",
+        "r": "mizu",
+        "en": "water",
+        "vi": "nước"
+      },
+      {
+        "id": "m06_18",
+        "f": "お{茶|ちゃ}",
+        "r": "ocha",
+        "en": "green tea",
+        "vi": "trà"
+      }
+    ],
+    "b07": [
+      {
+        "id": "m07_01",
+        "f": "{切|き}ります",
+        "r": "kirimasu",
+        "en": "cut",
+        "vi": "cắt"
+      },
+      {
+        "id": "m07_02",
+        "f": "{送|おく}ります",
+        "r": "okurimasu",
+        "en": "send",
+        "vi": "gửi"
+      },
+      {
+        "id": "m07_03",
+        "f": "あげます",
+        "r": "agemasu",
+        "en": "give",
+        "vi": "tặng / cho"
+      },
+      {
+        "id": "m07_04",
+        "f": "もらいます",
+        "r": "moraimasu",
+        "en": "receive",
+        "vi": "nhận"
+      },
+      {
+        "id": "m07_05",
+        "f": "{貸|か}します",
+        "r": "kashimasu",
+        "en": "lend",
+        "vi": "cho mượn"
+      },
+      {
+        "id": "m07_06",
+        "f": "{借|か}ります",
+        "r": "karimasu",
+        "en": "borrow",
+        "vi": "mượn"
+      },
+      {
+        "id": "m07_07",
+        "f": "{教|おし}えます",
+        "r": "oshiemasu",
+        "en": "teach / tell",
+        "vi": "dạy / chỉ bảo"
+      },
+      {
+        "id": "m07_08",
+        "f": "{習|なら}います",
+        "r": "naraimasu",
+        "en": "learn",
+        "vi": "học (từ ai)"
+      },
+      {
+        "id": "m07_09",
+        "f": "{手|て}",
+        "r": "te",
+        "en": "hand",
+        "vi": "tay"
+      },
+      {
+        "id": "m07_10",
+        "f": "はし",
+        "r": "hashi",
+        "en": "chopsticks",
+        "vi": "đũa"
+      },
+      {
+        "id": "m07_11",
+        "f": "スプーン",
+        "r": "supūn",
+        "en": "spoon",
+        "vi": "thìa"
+      },
+      {
+        "id": "m07_12",
+        "f": "はさみ",
+        "r": "hasami",
+        "en": "scissors",
+        "vi": "kéo"
+      },
+      {
+        "id": "m07_13",
+        "f": "パソコン",
+        "r": "pasokon",
+        "en": "PC / laptop",
+        "vi": "máy tính"
+      },
+      {
+        "id": "m07_14",
+        "f": "{携帯|けいたい}",
+        "r": "keitai",
+        "en": "mobile phone",
+        "vi": "điện thoại di động"
+      },
+      {
+        "id": "m07_15",
+        "f": "{花|はな}",
+        "r": "hana",
+        "en": "flower",
+        "vi": "hoa"
+      },
+      {
+        "id": "m07_16",
+        "f": "プレゼント",
+        "r": "purezento",
+        "en": "present / gift",
+        "vi": "quà tặng"
+      },
+      {
+        "id": "m07_17",
+        "f": "{荷物|にもつ}",
+        "r": "nimotsu",
+        "en": "luggage / parcel",
+        "vi": "hành lý / bưu kiện"
+      },
+      {
+        "id": "m07_18",
+        "f": "お{金|かね}",
+        "r": "okane",
+        "en": "money",
+        "vi": "tiền"
+      }
+    ],
+    "b08": [
+      {
+        "id": "m08_01",
+        "f": "ハンサム",
+        "r": "hansamu",
+        "en": "handsome",
+        "vi": "đẹp trai"
+      },
+      {
+        "id": "m08_02",
+        "f": "きれい",
+        "r": "kirei",
+        "en": "beautiful / clean",
+        "vi": "đẹp / sạch sẽ"
+      },
+      {
+        "id": "m08_03",
+        "f": "{静|しず}か",
+        "r": "shizuka",
+        "en": "quiet",
+        "vi": "yên tĩnh"
+      },
+      {
+        "id": "m08_04",
+        "f": "にぎやか",
+        "r": "nigiyaka",
+        "en": "lively / bustling",
+        "vi": "náo nhiệt"
+      },
+      {
+        "id": "m08_05",
+        "f": "{有名|ゆうめい}",
+        "r": "yūmei",
+        "en": "famous",
+        "vi": "nổi tiếng"
+      },
+      {
+        "id": "m08_06",
+        "f": "{親切|しんせつ}",
+        "r": "shinsetsu",
+        "en": "kind",
+        "vi": "tốt bụng / thân thiện"
+      },
+      {
+        "id": "m08_07",
+        "f": "{元気|げんき}",
+        "r": "genki",
+        "en": "healthy / energetic",
+        "vi": "khỏe mạnh"
+      },
+      {
+        "id": "m08_08",
+        "f": "{暇|ひま}",
+        "r": "hima",
+        "en": "free (time)",
+        "vi": "rảnh rỗi"
+      },
+      {
+        "id": "m08_09",
+        "f": "{便利|べんり}",
+        "r": "benri",
+        "en": "convenient",
+        "vi": "tiện lợi"
+      },
+      {
+        "id": "m08_10",
+        "f": "{大|おお}きい",
+        "r": "ōkii",
+        "en": "big / large",
+        "vi": "to / lớn"
+      },
+      {
+        "id": "m08_11",
+        "f": "{小|ちい}さい",
+        "r": "chiisai",
+        "en": "small",
+        "vi": "nhỏ / bé"
+      },
+      {
+        "id": "m08_12",
+        "f": "{新|あたら}しい",
+        "r": "atarashii",
+        "en": "new",
+        "vi": "mới"
+      },
+      {
+        "id": "m08_13",
+        "f": "{古|ふる}い",
+        "r": "furui",
+        "en": "old",
+        "vi": "cũ"
+      },
+      {
+        "id": "m08_14",
+        "f": "{暑|あつ}い",
+        "r": "atsui",
+        "en": "hot (weather)",
+        "vi": "nóng"
+      },
+      {
+        "id": "m08_15",
+        "f": "{寒|さむ}い",
+        "r": "samui",
+        "en": "cold (weather)",
+        "vi": "lạnh"
+      },
+      {
+        "id": "m08_16",
+        "f": "{難|むずか}しい",
+        "r": "muzukashii",
+        "en": "difficult",
+        "vi": "khó"
+      },
+      {
+        "id": "m08_17",
+        "f": "{高|たか}い",
+        "r": "takai",
+        "en": "expensive / high",
+        "vi": "đắt / cao"
+      },
+      {
+        "id": "m08_18",
+        "f": "{安|やす}い",
+        "r": "yasui",
+        "en": "cheap",
+        "vi": "rẻ"
+      }
+    ],
+    "b09": [
+      {
+        "id": "m09_01",
+        "f": "{分|わ}かります",
+        "r": "wakarimasu",
+        "en": "understand",
+        "vi": "hiểu"
+      },
+      {
+        "id": "m09_02",
+        "f": "{好|す}き",
+        "r": "suki",
+        "en": "like",
+        "vi": "thích"
+      },
+      {
+        "id": "m09_03",
+        "f": "{嫌|きら}い",
+        "r": "kirai",
+        "en": "dislike",
+        "vi": "ghét"
+      },
+      {
+        "id": "m09_04",
+        "f": "{上手|じょうず}",
+        "r": "jōzu",
+        "en": "good at / skillful",
+        "vi": "giỏi"
+      },
+      {
+        "id": "m09_05",
+        "f": "{下手|へた}",
+        "r": "heta",
+        "en": "poor at / unskillful",
+        "vi": "kém"
+      },
+      {
+        "id": "m09_06",
+        "f": "{料理|りょうり}",
+        "r": "ryōri",
+        "en": "cooking / dish",
+        "vi": "món ăn / nấu ăn"
+      },
+      {
+        "id": "m09_07",
+        "f": "{飲|の}み{物|もの}",
+        "r": "nomimono",
+        "en": "drink / beverage",
+        "vi": "đồ uống"
+      },
+      {
+        "id": "m09_08",
+        "f": "スポーツ",
+        "r": "supōtsu",
+        "en": "sports",
+        "vi": "thể thao"
+      },
+      {
+        "id": "m09_09",
+        "f": "{音楽|おんがく}",
+        "r": "ongaku",
+        "en": "music",
+        "vi": "âm nhạc"
+      },
+      {
+        "id": "m09_10",
+        "f": "{歌|うた}",
+        "r": "uta",
+        "en": "song",
+        "vi": "bài hát"
+      },
+      {
+        "id": "m09_11",
+        "f": "{漢字|かんじ}",
+        "r": "kanji",
+        "en": "Kanji",
+        "vi": "chữ Hán"
+      },
+      {
+        "id": "m09_12",
+        "f": "{時間|じかん}",
+        "r": "jikan",
+        "en": "time",
+        "vi": "thời gian"
+      },
+      {
+        "id": "m09_13",
+        "f": "{用事|ようじ}",
+        "r": "yōji",
+        "en": "errand / business",
+        "vi": "việc bận"
+      },
+      {
+        "id": "m09_14",
+        "f": "{約束|やくそく}",
+        "r": "yakusoku",
+        "en": "promise / appointment",
+        "vi": "cuộc hẹn / lời hứa"
+      },
+      {
+        "id": "m09_15",
+        "f": "よく",
+        "r": "yoku",
+        "en": "well / often",
+        "vi": "rõ / thường"
+      },
+      {
+        "id": "m09_16",
+        "f": "{少|すこ}し",
+        "r": "sukoshi",
+        "en": "a little",
+        "vi": "một chút"
+      },
+      {
+        "id": "m09_17",
+        "f": "あまり",
+        "r": "amari",
+        "en": "not very (with neg.)",
+        "vi": "không ... lắm"
+      },
+      {
+        "id": "m09_18",
+        "f": "{全然|ぜんぜん}",
+        "r": "zenzen",
+        "en": "not at all (with neg.)",
+        "vi": "hoàn toàn không"
+      }
+    ],
+    "b10": [
+      {
+        "id": "m10_01",
+        "f": "います",
+        "r": "imasu",
+        "en": "exist (living)",
+        "vi": "có (người/động vật)"
+      },
+      {
+        "id": "m10_02",
+        "f": "あります",
+        "r": "arimasu",
+        "en": "exist (non-living)",
+        "vi": "có (đồ vật)"
+      },
+      {
+        "id": "m10_03",
+        "f": "いろいろ",
+        "r": "iroiro",
+        "en": "various",
+        "vi": "nhiều / đa dạng"
+      },
+      {
+        "id": "m10_04",
+        "f": "{男|おとこ}の{人|ひと}",
+        "r": "otoko no hito",
+        "en": "man",
+        "vi": "người đàn ông"
+      },
+      {
+        "id": "m10_05",
+        "f": "{女|おんな}の{人|ひと}",
+        "r": "onna no hito",
+        "en": "woman",
+        "vi": "người phụ nữ"
+      },
+      {
+        "id": "m10_06",
+        "f": "{犬|いぬ}",
+        "r": "inu",
+        "en": "dog",
+        "vi": "con chó"
+      },
+      {
+        "id": "m10_07",
+        "f": "{猫|ねこ}",
+        "r": "neko",
+        "en": "cat",
+        "vi": "con mèo"
+      },
+      {
+        "id": "m10_08",
+        "f": "{木|き}",
+        "r": "ki",
+        "en": "tree",
+        "vi": "cái cây"
+      },
+      {
+        "id": "m10_09",
+        "f": "{箱|はこ}",
+        "r": "hako",
+        "en": "box",
+        "vi": "cái hộp"
+      },
+      {
+        "id": "m10_10",
+        "f": "{冷蔵庫|れいぞうこ}",
+        "r": "reizōko",
+        "en": "refrigerator",
+        "vi": "tủ lạnh"
+      },
+      {
+        "id": "m10_11",
+        "f": "{窓|まど}",
+        "r": "mado",
+        "en": "window",
+        "vi": "cửa sổ"
+      },
+      {
+        "id": "m10_12",
+        "f": "{公園|こうえん}",
+        "r": "kōen",
+        "en": "park",
+        "vi": "công viên"
+      },
+      {
+        "id": "m10_13",
+        "f": "{喫茶店|きっさてん}",
+        "r": "kissaten",
+        "en": "coffee shop",
+        "vi": "quán cà phê"
+      },
+      {
+        "id": "m10_14",
+        "f": "{本屋|ほんや}",
+        "r": "honya",
+        "en": "bookstore",
+        "vi": "hiệu sách"
+      },
+      {
+        "id": "m10_15",
+        "f": "{上|うえ}",
+        "r": "ue",
+        "en": "on / above",
+        "vi": "trên"
+      },
+      {
+        "id": "m10_16",
+        "f": "{下|した}",
+        "r": "shita",
+        "en": "under / below",
+        "vi": "dưới"
+      },
+      {
+        "id": "m10_17",
+        "f": "{前|まえ}",
+        "r": "mae",
+        "en": "in front of",
+        "vi": "trước"
+      },
+      {
+        "id": "m10_18",
+        "f": "{隣|となり}",
+        "r": "tonari",
+        "en": "next to",
+        "vi": "bên cạnh"
+      }
+    ],
+    "b11": [
+      {
+        "id": "m11_01",
+        "f": "かかります",
+        "r": "kakarimasu",
+        "en": "take (time/money)",
+        "vi": "mất (thời gian/tiền)"
+      },
+      {
+        "id": "m11_02",
+        "f": "ひとつ",
+        "r": "hitotsu",
+        "en": "one (thing)",
+        "vi": "1 cái"
+      },
+      {
+        "id": "m11_03",
+        "f": "ふたつ",
+        "r": "futatsu",
+        "en": "two (things)",
+        "vi": "2 cái"
+      },
+      {
+        "id": "m11_04",
+        "f": "ひとり",
+        "r": "hitori",
+        "en": "one person",
+        "vi": "1 người"
+      },
+      {
+        "id": "m11_05",
+        "f": "ふたり",
+        "r": "futari",
+        "en": "two people",
+        "vi": "2 người"
+      },
+      {
+        "id": "m11_06",
+        "f": "〜{枚|まい}",
+        "r": "-mai",
+        "en": "counter for flat things",
+        "vi": "tờ / tấm / chiếc (mỏng)"
+      },
+      {
+        "id": "m11_07",
+        "f": "〜{台|だい}",
+        "r": "-dai",
+        "en": "counter for machines",
+        "vi": "cái / chiếc (máy móc, xe)"
+      },
+      {
+        "id": "m11_08",
+        "f": "〜{回|かい}",
+        "r": "-kai",
+        "en": "counter for times",
+        "vi": "lần"
+      },
+      {
+        "id": "m11_09",
+        "f": "りんご",
+        "r": "ringo",
+        "en": "apple",
+        "vi": "quả táo"
+      },
+      {
+        "id": "m11_10",
+        "f": "サンドイッチ",
+        "r": "sandoitchi",
+        "en": "sandwich",
+        "vi": "bánh mì kẹp"
+      },
+      {
+        "id": "m11_11",
+        "f": "{切手|きって}",
+        "r": "kitte",
+        "en": "postage stamp",
+        "vi": "tem thư"
+      },
+      {
+        "id": "m11_12",
+        "f": "はがき",
+        "r": "hagaki",
+        "en": "postcard",
+        "vi": "bưu thiếp"
+      },
+      {
+        "id": "m11_13",
+        "f": "{封筒|ふうとう}",
+        "r": "fūtō",
+        "en": "envelope",
+        "vi": "phong bì"
+      },
+      {
+        "id": "m11_14",
+        "f": "{両親|りょうしん}",
+        "r": "ryōshin",
+        "en": "parents",
+        "vi": "bố mẹ"
+      },
+      {
+        "id": "m11_15",
+        "f": "{兄弟|きょうだい}",
+        "r": "kyōdai",
+        "en": "siblings",
+        "vi": "anh chị em"
+      },
+      {
+        "id": "m11_16",
+        "f": "{外国|がいこく}",
+        "r": "gaikoku",
+        "en": "foreign country",
+        "vi": "nước ngoài"
+      },
+      {
+        "id": "m11_17",
+        "f": "どのくらい",
+        "r": "dono kurai",
+        "en": "how long / how much",
+        "vi": "khoảng bao lâu"
+      },
+      {
+        "id": "m11_18",
+        "f": "{全部|ぜんぶ}で",
+        "r": "zenbu de",
+        "en": "in total",
+        "vi": "tất cả là"
+      }
+    ],
+    "b12": [
+      {
+        "id": "m12_01",
+        "f": "{簡単|かんたん}",
+        "r": "kantan",
+        "en": "easy / simple",
+        "vi": "đơn giản / dễ"
+      },
+      {
+        "id": "m12_02",
+        "f": "{近|ちか}い",
+        "r": "chikai",
+        "en": "near / close",
+        "vi": "gần"
+      },
+      {
+        "id": "m12_03",
+        "f": "{遠|とお}い",
+        "r": "tōi",
+        "en": "far",
+        "vi": "xa"
+      },
+      {
+        "id": "m12_04",
+        "f": "{速|はや}い",
+        "r": "hayai",
+        "en": "fast",
+        "vi": "nhanh"
+      },
+      {
+        "id": "m12_05",
+        "f": "{遅|おそ}い",
+        "r": "osoi",
+        "en": "slow / late",
+        "vi": "chậm / muộn"
+      },
+      {
+        "id": "m12_06",
+        "f": "{多|おお}い",
+        "r": "ōi",
+        "en": "many / much",
+        "vi": "nhiều"
+      },
+      {
+        "id": "m12_07",
+        "f": "{少|すく}ない",
+        "r": "sukunai",
+        "en": "few / little",
+        "vi": "ít"
+      },
+      {
+        "id": "m12_08",
+        "f": "{暖|あたた}かい",
+        "r": "atatakai",
+        "en": "warm",
+        "vi": "ấm áp"
+      },
+      {
+        "id": "m12_09",
+        "f": "{涼|すず}しい",
+        "r": "suzushii",
+        "en": "cool",
+        "vi": "mát mẻ"
+      },
+      {
+        "id": "m12_10",
+        "f": "{甘|あま}い",
+        "r": "amai",
+        "en": "sweet",
+        "vi": "ngọt"
+      },
+      {
+        "id": "m12_11",
+        "f": "{辛|から}い",
+        "r": "karai",
+        "en": "spicy",
+        "vi": "cay"
+      },
+      {
+        "id": "m12_12",
+        "f": "{季節|きせつ}",
+        "r": "kisetsu",
+        "en": "season",
+        "vi": "mùa"
+      },
+      {
+        "id": "m12_13",
+        "f": "{春|はる}",
+        "r": "haru",
+        "en": "spring",
+        "vi": "mùa xuân"
+      },
+      {
+        "id": "m12_14",
+        "f": "{夏|なつ}",
+        "r": "natsu",
+        "en": "summer",
+        "vi": "mùa hạ"
+      },
+      {
+        "id": "m12_15",
+        "f": "{秋|あき}",
+        "r": "aki",
+        "en": "autumn",
+        "vi": "mùa thu"
+      },
+      {
+        "id": "m12_16",
+        "f": "{冬|ふゆ}",
+        "r": "fuyu",
+        "en": "winter",
+        "vi": "mùa đông"
+      },
+      {
+        "id": "m12_17",
+        "f": "{天気|てんき}",
+        "r": "tenki",
+        "en": "weather",
+        "vi": "thời tiết"
+      },
+      {
+        "id": "m12_18",
+        "f": "{試験|しけん}",
+        "r": "shiken",
+        "en": "exam",
+        "vi": "kỳ thi"
+      }
+    ],
+    "b13": [
+      {
+        "id": "m13_01",
+        "f": "{遊|あそ}びます",
+        "r": "asobimasu",
+        "en": "play",
+        "vi": "chơi"
+      },
+      {
+        "id": "m13_02",
+        "f": "{泳|およ}ぎます",
+        "r": "oyogimasu",
+        "en": "swim",
+        "vi": "bơi"
+      },
+      {
+        "id": "m13_03",
+        "f": "{迎|むか}えます",
+        "r": "mukaemasu",
+        "en": "meet / welcome",
+        "vi": "đón"
+      },
+      {
+        "id": "m13_04",
+        "f": "{疲|つか}れます",
+        "r": "tsukaremasu",
+        "en": "get tired",
+        "vi": "mệt"
+      },
+      {
+        "id": "m13_05",
+        "f": "{結婚|けっこん}します",
+        "r": "kekkon shimasu",
+        "en": "get married",
+        "vi": "kết hôn"
+      },
+      {
+        "id": "m13_06",
+        "f": "{買|か}い{物|もの}します",
+        "r": "kaimono shimasu",
+        "en": "go shopping",
+        "vi": "mua sắm"
+      },
+      {
+        "id": "m13_07",
+        "f": "{食事|しょくじ}します",
+        "r": "shokuji shimasu",
+        "en": "have a meal",
+        "vi": "dùng bữa"
+      },
+      {
+        "id": "m13_08",
+        "f": "{散歩|さんぽ}します",
+        "r": "sanpo shimasu",
+        "en": "take a walk",
+        "vi": "đi dạo"
+      },
+      {
+        "id": "m13_09",
+        "f": "{大変|たいへん}",
+        "r": "taihen",
+        "en": "hard / tough",
+        "vi": "vất vả"
+      },
+      {
+        "id": "m13_10",
+        "f": "{欲|ほ}しい",
+        "r": "hoshii",
+        "en": "want (something)",
+        "vi": "muốn (có cái gì)"
+      },
+      {
+        "id": "m13_11",
+        "f": "{寂|さび}しい",
+        "r": "sabishii",
+        "en": "lonely",
+        "vi": "buồn / cô đơn"
+      },
+      {
+        "id": "m13_12",
+        "f": "{広|ひろ}い",
+        "r": "hiroi",
+        "en": "wide / spacious",
+        "vi": "rộng"
+      },
+      {
+        "id": "m13_13",
+        "f": "{狭|せま}い",
+        "r": "semai",
+        "en": "narrow",
+        "vi": "hẹp / chật"
+      },
+      {
+        "id": "m13_14",
+        "f": "{市役所|しやくしょ}",
+        "r": "shiyakusho",
+        "en": "city hall",
+        "vi": "tòa thị chính"
+      },
+      {
+        "id": "m13_15",
+        "f": "プール",
+        "r": "pūru",
+        "en": "swimming pool",
+        "vi": "hồ bơi"
+      },
+      {
+        "id": "m13_16",
+        "f": "{川|かわ}",
+        "r": "kawa",
+        "en": "river",
+        "vi": "con sông"
+      },
+      {
+        "id": "m13_17",
+        "f": "{週末|しゅうまつ}",
+        "r": "shūmatsu",
+        "en": "weekend",
+        "vi": "cuối tuần"
+      },
+      {
+        "id": "m13_18",
+        "f": "おなかがすきました",
+        "r": "onaka ga sukimashita",
+        "en": "I am hungry",
+        "vi": "tôi đói bụng rồi"
+      }
+    ],
+    "b14": [
+      {
+        "id": "m14_01",
+        "f": "つけます",
+        "r": "tsukemasu",
+        "en": "turn on",
+        "vi": "bật (đèn/máy)"
+      },
+      {
+        "id": "m14_02",
+        "f": "{消|け}します",
+        "r": "keshimasu",
+        "en": "turn off",
+        "vi": "tắt"
+      },
+      {
+        "id": "m14_03",
+        "f": "{開|あ}けます",
+        "r": "akemasu",
+        "en": "open",
+        "vi": "mở"
+      },
+      {
+        "id": "m14_04",
+        "f": "{閉|し}めます",
+        "r": "shimemasu",
+        "en": "close",
+        "vi": "đóng"
+      },
+      {
+        "id": "m14_05",
+        "f": "{急|いそ}ぎます",
+        "r": "isogimasu",
+        "en": "hurry",
+        "vi": "vội / gấp"
+      },
+      {
+        "id": "m14_06",
+        "f": "{待|ま}ちます",
+        "r": "machimasu",
+        "en": "wait",
+        "vi": "đợi / chờ"
+      },
+      {
+        "id": "m14_07",
+        "f": "{止|と}めます",
+        "r": "tomemasu",
+        "en": "stop / park",
+        "vi": "dừng / đỗ"
+      },
+      {
+        "id": "m14_08",
+        "f": "{曲|ま}がります",
+        "r": "magarimasu",
+        "en": "turn (right/left)",
+        "vi": "rẽ"
+      },
+      {
+        "id": "m14_09",
+        "f": "{持|も}ちます",
+        "r": "mochimasu",
+        "en": "hold / carry",
+        "vi": "cầm / mang"
+      },
+      {
+        "id": "m14_10",
+        "f": "{取|と}ります",
+        "r": "torimasu",
+        "en": "take / pass",
+        "vi": "lấy"
+      },
+      {
+        "id": "m14_11",
+        "f": "{手伝|てつだ}います",
+        "r": "tetsudaimasu",
+        "en": "help",
+        "vi": "giúp đỡ"
+      },
+      {
+        "id": "m14_12",
+        "f": "{呼|よ}びます",
+        "r": "yobimasu",
+        "en": "call",
+        "vi": "gọi"
+      },
+      {
+        "id": "m14_13",
+        "f": "{話|はな}します",
+        "r": "hanashimasu",
+        "en": "speak / talk",
+        "vi": "nói chuyện"
+      },
+      {
+        "id": "m14_14",
+        "f": "{見|み}せます",
+        "r": "misemasu",
+        "en": "show",
+        "vi": "cho xem"
+      },
+      {
+        "id": "m14_15",
+        "f": "{降|ふ}ります",
+        "r": "furimasu",
+        "en": "fall (rain/snow)",
+        "vi": "rơi (mưa/tuyết)"
+      },
+      {
+        "id": "m14_16",
+        "f": "コピーします",
+        "r": "kopī shimasu",
+        "en": "copy / photocopy",
+        "vi": "photo / sao chép"
+      },
+      {
+        "id": "m14_17",
+        "f": "{住所|じゅうしょ}",
+        "r": "jūsho",
+        "en": "address",
+        "vi": "địa chỉ"
+      },
+      {
+        "id": "m14_18",
+        "f": "{地図|ちず}",
+        "r": "chizu",
+        "en": "map",
+        "vi": "bản đồ"
+      }
+    ],
+    "b15": [
+      {
+        "id": "m15_01",
+        "f": "{立|た}ちます",
+        "r": "tachimasu",
+        "en": "stand up",
+        "vi": "đứng"
+      },
+      {
+        "id": "m15_02",
+        "f": "{座|すわ}ります",
+        "r": "suwarimasu",
+        "en": "sit down",
+        "vi": "ngồi"
+      },
+      {
+        "id": "m15_03",
+        "f": "{使|つか}います",
+        "r": "tsukaimasu",
+        "en": "use",
+        "vi": "sử dụng / dùng"
+      },
+      {
+        "id": "m15_04",
+        "f": "{置|お}きます",
+        "r": "okimasu",
+        "en": "put / place",
+        "vi": "đặt / để"
+      },
+      {
+        "id": "m15_05",
+        "f": "{作|つく}ります",
+        "r": "tsukurimasu",
+        "en": "make",
+        "vi": "làm / chế tạo"
+      },
+      {
+        "id": "m15_06",
+        "f": "{売|う}ります",
+        "r": "urimasu",
+        "en": "sell",
+        "vi": "bán"
+      },
+      {
+        "id": "m15_07",
+        "f": "{知|し}ります",
+        "r": "shirimasu",
+        "en": "get to know",
+        "vi": "biết"
+      },
+      {
+        "id": "m15_08",
+        "f": "{住|す}みます",
+        "r": "sumimasu",
+        "en": "live",
+        "vi": "sống / cư trú"
+      },
+      {
+        "id": "m15_09",
+        "f": "{研究|けんきゅう}します",
+        "r": "kenkyū shimasu",
+        "en": "do research",
+        "vi": "nghiên cứu"
+      },
+      {
+        "id": "m15_10",
+        "f": "{資料|しりょう}",
+        "r": "shiryō",
+        "en": "materials / documents",
+        "vi": "tài liệu"
+      },
+      {
+        "id": "m15_11",
+        "f": "カタログ",
+        "r": "katarogu",
+        "en": "catalog",
+        "vi": "danh mục sản phẩm"
+      },
+      {
+        "id": "m15_12",
+        "f": "{時刻表|じこくひょう}",
+        "r": "jikokuhyō",
+        "en": "timetable",
+        "vi": "bảng giờ tàu/xe"
+      },
+      {
+        "id": "m15_13",
+        "f": "{服|ふく}",
+        "r": "fuku",
+        "en": "clothes",
+        "vi": "quần áo"
+      },
+      {
+        "id": "m15_14",
+        "f": "{製品|せいひん}",
+        "r": "seihin",
+        "en": "product",
+        "vi": "sản phẩm"
+      },
+      {
+        "id": "m15_15",
+        "f": "{専門|せんもん}",
+        "r": "senmon",
+        "en": "specialty / major",
+        "vi": "chuyên môn"
+      },
+      {
+        "id": "m15_16",
+        "f": "{歯医者|はいしゃ}",
+        "r": "haisha",
+        "en": "dentist",
+        "vi": "nha sĩ"
+      },
+      {
+        "id": "m15_17",
+        "f": "{床屋|とこや}",
+        "r": "tokoya",
+        "en": "barber shop",
+        "vi": "tiệm cắt tóc"
+      },
+      {
+        "id": "m15_18",
+        "f": "{独身|どくしん}",
+        "r": "dokushin",
+        "en": "single / unmarried",
+        "vi": "độc thân"
+      }
+    ],
+    "b16": [
+      {
+        "id": "m16_01",
+        "f": "{乗|の}ります",
+        "r": "norimasu",
+        "en": "get on / ride",
+        "vi": "lên (xe/tàu)"
+      },
+      {
+        "id": "m16_02",
+        "f": "{降|お}ります",
+        "r": "orimasu",
+        "en": "get off",
+        "vi": "xuống (xe/tàu)"
+      },
+      {
+        "id": "m16_03",
+        "f": "{乗|の}り{換|か}えます",
+        "r": "norikaemasu",
+        "en": "transfer (trains)",
+        "vi": "đổi tàu/xe"
+      },
+      {
+        "id": "m16_04",
+        "f": "{浴|あ}びます",
+        "r": "abimasu",
+        "en": "take (a shower)",
+        "vi": "tắm (vòi sen)"
+      },
+      {
+        "id": "m16_05",
+        "f": "{入|い}れます",
+        "r": "iremasu",
+        "en": "put in / insert",
+        "vi": "cho vào / đút vào"
+      },
+      {
+        "id": "m16_06",
+        "f": "{出|だ}します",
+        "r": "dashimasu",
+        "en": "take out / withdraw",
+        "vi": "rút ra / nộp"
+      },
+      {
+        "id": "m16_07",
+        "f": "やめます",
+        "r": "yamemasu",
+        "en": "quit / stop",
+        "vi": "nghỉ / bỏ"
+      },
+      {
+        "id": "m16_08",
+        "f": "{押|お}します",
+        "r": "oshimasu",
+        "en": "push / press",
+        "vi": "ấn / bấm"
+      },
+      {
+        "id": "m16_09",
+        "f": "{若|わか}い",
+        "r": "wakai",
+        "en": "young",
+        "vi": "trẻ"
+      },
+      {
+        "id": "m16_10",
+        "f": "{長|なが}い",
+        "r": "nagai",
+        "en": "long",
+        "vi": "dài"
+      },
+      {
+        "id": "m16_11",
+        "f": "{短|みじか}い",
+        "r": "mijikai",
+        "en": "short",
+        "vi": "ngắn"
+      },
+      {
+        "id": "m16_12",
+        "f": "{明|あか}るい",
+        "r": "akarui",
+        "en": "bright / cheerful",
+        "vi": "sáng / vui vẻ"
+      },
+      {
+        "id": "m16_13",
+        "f": "{暗|くら}い",
+        "r": "kurai",
+        "en": "dark",
+        "vi": "tối"
+      },
+      {
+        "id": "m16_14",
+        "f": "{体|からだ}",
+        "r": "karada",
+        "en": "body",
+        "vi": "cơ thể"
+      },
+      {
+        "id": "m16_15",
+        "f": "{頭|あたま}",
+        "r": "atama",
+        "en": "head",
+        "vi": "đầu"
+      },
+      {
+        "id": "m16_16",
+        "f": "{顔|かお}",
+        "r": "kao",
+        "en": "face",
+        "vi": "khuôn mặt"
+      },
+      {
+        "id": "m16_17",
+        "f": "{目|め}",
+        "r": "me",
+        "en": "eye",
+        "vi": "mắt"
+      },
+      {
+        "id": "m16_18",
+        "f": "お{寺|てら}",
+        "r": "otera",
+        "en": "Buddhist temple",
+        "vi": "chùa"
+      }
+    ],
+    "b17": [
+      {
+        "id": "m17_01",
+        "f": "{覚|おぼ}えます",
+        "r": "oboemasu",
+        "en": "memorize / remember",
+        "vi": "nhớ"
+      },
+      {
+        "id": "m17_02",
+        "f": "{忘|わす}れます",
+        "r": "wasuremasu",
+        "en": "forget",
+        "vi": "quên"
+      },
+      {
+        "id": "m17_03",
+        "f": "なくします",
+        "r": "nakushimasu",
+        "en": "lose",
+        "vi": "làm mất"
+      },
+      {
+        "id": "m17_04",
+        "f": "{払|はら}います",
+        "r": "haraimasu",
+        "en": "pay",
+        "vi": "trả tiền"
+      },
+      {
+        "id": "m17_05",
+        "f": "{返|かえ}します",
+        "r": "kaeshimasu",
+        "en": "give back / return",
+        "vi": "trả lại"
+      },
+      {
+        "id": "m17_06",
+        "f": "{出|で}かけます",
+        "r": "dekakemasu",
+        "en": "go out",
+        "vi": "ra ngoài"
+      },
+      {
+        "id": "m17_07",
+        "f": "{脱|ぬ}ぎます",
+        "r": "nugimasu",
+        "en": "take off (clothes/shoes)",
+        "vi": "cởi (áo/giày)"
+      },
+      {
+        "id": "m17_08",
+        "f": "{心配|しんぱい}します",
+        "r": "shinpai shimasu",
+        "en": "worry",
+        "vi": "lo lắng"
+      },
+      {
+        "id": "m17_09",
+        "f": "{残業|ざんぎょう}します",
+        "r": "zangyō shimasu",
+        "en": "work overtime",
+        "vi": "làm thêm giờ"
+      },
+      {
+        "id": "m17_10",
+        "f": "{出張|しゅっちょう}します",
+        "r": "shutchō shimasu",
+        "en": "go on a business trip",
+        "vi": "đi công tác"
+      },
+      {
+        "id": "m17_11",
+        "f": "{大切|たいせつ}",
+        "r": "taisetsu",
+        "en": "important / precious",
+        "vi": "quan trọng"
+      },
+      {
+        "id": "m17_12",
+        "f": "{大丈夫|だいじょうぶ}",
+        "r": "daijōbu",
+        "en": "all right / OK",
+        "vi": "không sao / ổn"
+      },
+      {
+        "id": "m17_13",
+        "f": "{危|あぶ}ない",
+        "r": "abunai",
+        "en": "dangerous",
+        "vi": "nguy hiểm"
+      },
+      {
+        "id": "m17_14",
+        "f": "{問題|もんだい}",
+        "r": "mondai",
+        "en": "problem / question",
+        "vi": "vấn đề / câu hỏi"
+      },
+      {
+        "id": "m17_15",
+        "f": "{答|こた}え",
+        "r": "kotae",
+        "en": "answer",
+        "vi": "câu trả lời"
+      },
+      {
+        "id": "m17_16",
+        "f": "{禁煙|きんえん}",
+        "r": "kin-en",
+        "en": "no smoking",
+        "vi": "cấm hút thuốc"
+      },
+      {
+        "id": "m17_17",
+        "f": "{熱|ねつ}",
+        "r": "netsu",
+        "en": "fever",
+        "vi": "sốt"
+      },
+      {
+        "id": "m17_18",
+        "f": "{薬|くすり}",
+        "r": "kusuri",
+        "en": "medicine",
+        "vi": "thuốc"
+      }
+    ],
+    "b18": [
+      {
+        "id": "m18_01",
+        "f": "できます",
+        "r": "dekimasu",
+        "en": "be able to / can",
+        "vi": "có thể làm được"
+      },
+      {
+        "id": "m18_02",
+        "f": "{洗|あら}います",
+        "r": "araimasu",
+        "en": "wash",
+        "vi": "rửa / giặt"
+      },
+      {
+        "id": "m18_03",
+        "f": "{弾|ひ}きます",
+        "r": "hikimasu",
+        "en": "play (instrument)",
+        "vi": "chơi (đàn)"
+      },
+      {
+        "id": "m18_04",
+        "f": "{歌|うた}います",
+        "r": "utaimasu",
+        "en": "sing",
+        "vi": "hát"
+      },
+      {
+        "id": "m18_05",
+        "f": "{集|あつ}めます",
+        "r": "atsumemasu",
+        "en": "collect",
+        "vi": "sưu tầm / thu thập"
+      },
+      {
+        "id": "m18_06",
+        "f": "{捨|す}てます",
+        "r": "sutemasu",
+        "en": "throw away",
+        "vi": "vứt bỏ"
+      },
+      {
+        "id": "m18_07",
+        "f": "{換|か}えます",
+        "r": "kaemasu",
+        "en": "exchange / change",
+        "vi": "đổi"
+      },
+      {
+        "id": "m18_08",
+        "f": "{運転|うんてん}します",
+        "r": "unten shimasu",
+        "en": "drive",
+        "vi": "lái xe"
+      },
+      {
+        "id": "m18_09",
+        "f": "{予約|よやく}します",
+        "r": "yoyaku shimasu",
+        "en": "reserve / book",
+        "vi": "đặt trước"
+      },
+      {
+        "id": "m18_10",
+        "f": "{見学|けんがく}します",
+        "r": "kengaku shimasu",
+        "en": "visit for study",
+        "vi": "tham quan học tập"
+      },
+      {
+        "id": "m18_11",
+        "f": "{国際|こくさい}",
+        "r": "kokusai",
+        "en": "international",
+        "vi": "quốc tế"
+      },
+      {
+        "id": "m18_12",
+        "f": "{現金|げんきん}",
+        "r": "genkin",
+        "en": "cash",
+        "vi": "tiền mặt"
+      },
+      {
+        "id": "m18_13",
+        "f": "{趣味|しゅみ}",
+        "r": "shumi",
+        "en": "hobby",
+        "vi": "sở thích"
+      },
+      {
+        "id": "m18_14",
+        "f": "{日記|にっき}",
+        "r": "nikki",
+        "en": "diary",
+        "vi": "nhật ký"
+      },
+      {
+        "id": "m18_15",
+        "f": "{課長|かちょう}",
+        "r": "kachō",
+        "en": "section manager",
+        "vi": "trưởng nhóm/bộ phận"
+      },
+      {
+        "id": "m18_16",
+        "f": "{部長|ぶちょう}",
+        "r": "buchō",
+        "en": "department manager",
+        "vi": "trưởng phòng"
+      },
+      {
+        "id": "m18_17",
+        "f": "{社長|しゃちょう}",
+        "r": "shachō",
+        "en": "company president",
+        "vi": "giám đốc"
+      },
+      {
+        "id": "m18_18",
+        "f": "ぜひ",
+        "r": "zehi",
+        "en": "by all means",
+        "vi": "nhất định"
+      }
+    ],
+    "b19": [
+      {
+        "id": "m19_01",
+        "f": "{登|のぼ}ります",
+        "r": "noborimasu",
+        "en": "climb",
+        "vi": "leo (núi)"
+      },
+      {
+        "id": "m19_02",
+        "f": "{泊|と}まります",
+        "r": "tomarimasu",
+        "en": "stay overnight",
+        "vi": "trọ lại / ở lại"
+      },
+      {
+        "id": "m19_03",
+        "f": "{掃除|そうじ}します",
+        "r": "sōji shimasu",
+        "en": "clean",
+        "vi": "dọn dẹp"
+      },
+      {
+        "id": "m19_04",
+        "f": "{洗濯|せんたく}します",
+        "r": "sentaku shimasu",
+        "en": "do laundry",
+        "vi": "giặt giũ"
+      },
+      {
+        "id": "m19_05",
+        "f": "{練習|れんしゅう}します",
+        "r": "renshū shimasu",
+        "en": "practice",
+        "vi": "luyện tập"
+      },
+      {
+        "id": "m19_06",
+        "f": "なります",
+        "r": "narimasu",
+        "en": "become",
+        "vi": "trở nên / trở thành"
+      },
+      {
+        "id": "m19_07",
+        "f": "{眠|ねむ}い",
+        "r": "nemui",
+        "en": "sleepy",
+        "vi": "buồn ngủ"
+      },
+      {
+        "id": "m19_08",
+        "f": "{強|つよ}い",
+        "r": "tsuyoi",
+        "en": "strong",
+        "vi": "mạnh"
+      },
+      {
+        "id": "m19_09",
+        "f": "{弱|よわ}い",
+        "r": "yowai",
+        "en": "weak",
+        "vi": "yếu"
+      },
+      {
+        "id": "m19_10",
+        "f": "{調子|ちょうし}",
+        "r": "chōshi",
+        "en": "condition / state",
+        "vi": "tình trạng / phong độ"
+      },
+      {
+        "id": "m19_11",
+        "f": "ゴルフ",
+        "r": "gorufu",
+        "en": "golf",
+        "vi": "đánh gôn"
+      },
+      {
+        "id": "m19_12",
+        "f": "{相撲|すもう}",
+        "r": "sumō",
+        "en": "sumo wrestling",
+        "vi": "đấu vật Sumo"
+      },
+      {
+        "id": "m19_13",
+        "f": "{一度|いちど}",
+        "r": "ichido",
+        "en": "once",
+        "vi": "một lần"
+      },
+      {
+        "id": "m19_14",
+        "f": "{一度|いちど}も",
+        "r": "ichido mo",
+        "en": "not even once",
+        "vi": "chưa một lần nào"
+      },
+      {
+        "id": "m19_15",
+        "f": "だんだん",
+        "r": "dandan",
+        "en": "gradually",
+        "vi": "dần dần"
+      },
+      {
+        "id": "m19_16",
+        "f": "もうすぐ",
+        "r": "mō sugu",
+        "en": "soon",
+        "vi": "sắp sửa"
+      },
+      {
+        "id": "m19_17",
+        "f": "おかげさまで",
+        "r": "okagesama de",
+        "en": "thanks to you",
+        "vi": "nhờ ơn bạn / trộm vía"
+      },
+      {
+        "id": "m19_18",
+        "f": "ダイエット",
+        "r": "daietto",
+        "en": "diet",
+        "vi": "ăn kiêng"
+      }
+    ],
+    "b20": [
+      {
+        "id": "m20_01",
+        "f": "{要|い}ります",
+        "r": "irimasu",
+        "en": "need",
+        "vi": "cần"
+      },
+      {
+        "id": "m20_02",
+        "f": "{調|しら}べます",
+        "r": "shirabemasu",
+        "en": "check / investigate",
+        "vi": "tra cứu / kiểm tra"
+      },
+      {
+        "id": "m20_03",
+        "f": "{直|なお}します",
+        "r": "naoshimasu",
+        "en": "repair / correct",
+        "vi": "sửa chữa / chỉnh sửa"
+      },
+      {
+        "id": "m20_04",
+        "f": "{修理|しゅうり}します",
+        "r": "shūri shimasu",
+        "en": "repair",
+        "vi": "sửa chữa (máy móc)"
+      },
+      {
+        "id": "m20_05",
+        "f": "{電話|でんわ}します",
+        "r": "denwa shimasu",
+        "en": "make a phone call",
+        "vi": "gọi điện"
+      },
+      {
+        "id": "m20_06",
+        "f": "{僕|ぼく}",
+        "r": "boku",
+        "en": "I (casual male)",
+        "vi": "tớ / mình (nam)"
+      },
+      {
+        "id": "m20_07",
+        "f": "{君|きみ}",
+        "r": "kimi",
+        "en": "you (casual)",
+        "vi": "cậu"
+      },
+      {
+        "id": "m20_08",
+        "f": "うん",
+        "r": "un",
+        "en": "yes (casual)",
+        "vi": "ừ"
+      },
+      {
+        "id": "m20_09",
+        "f": "ううん",
+        "r": "uun",
+        "en": "no (casual)",
+        "vi": "không (thân mật)"
+      },
+      {
+        "id": "m20_10",
+        "f": "サラリーマン",
+        "r": "sararīman",
+        "en": "office worker",
+        "vi": "nhân viên văn phòng"
+      },
+      {
+        "id": "m20_11",
+        "f": "ことば",
+        "r": "kotoba",
+        "en": "word / language",
+        "vi": "từ ngữ / ngôn ngữ"
+      },
+      {
+        "id": "m20_12",
+        "f": "{物価|ぶっか}",
+        "r": "bukka",
+        "en": "prices of goods",
+        "vi": "vật giá"
+      },
+      {
+        "id": "m20_13",
+        "f": "{着物|きもの}",
+        "r": "kimono",
+        "en": "kimono",
+        "vi": "áo Kimono"
+      },
+      {
+        "id": "m20_14",
+        "f": "ビザ",
+        "r": "biza",
+        "en": "visa",
+        "vi": "thị thực / visa"
+      },
+      {
+        "id": "m20_15",
+        "f": "{初|はじ}め",
+        "r": "hajime",
+        "en": "beginning",
+        "vi": "lúc đầu"
+      },
+      {
+        "id": "m20_16",
+        "f": "{終|お}わり",
+        "r": "owari",
+        "en": "end",
+        "vi": "kết thúc"
+      },
+      {
+        "id": "m20_17",
+        "f": "こっち",
+        "r": "kotchi",
+        "en": "this way (casual)",
+        "vi": "phía này"
+      },
+      {
+        "id": "m20_18",
+        "f": "どっち",
+        "r": "dotchi",
+        "en": "which way (casual)",
+        "vi": "cái nào / phía nào"
+      }
+    ],
+    "b21": [
+      {
+        "id": "m21_01",
+        "f": "{思|おも}います",
+        "r": "omoimasu",
+        "en": "think",
+        "vi": "nghĩ"
+      },
+      {
+        "id": "m21_02",
+        "f": "{言|い}います",
+        "r": "iimasu",
+        "en": "say",
+        "vi": "nói"
+      },
+      {
+        "id": "m21_03",
+        "f": "{足|た}ります",
+        "r": "tarimasu",
+        "en": "be enough",
+        "vi": "đủ"
+      },
+      {
+        "id": "m21_04",
+        "f": "{勝|か}ちます",
+        "r": "kachimasu",
+        "en": "win",
+        "vi": "thắng"
+      },
+      {
+        "id": "m21_05",
+        "f": "{負|ま}けます",
+        "r": "makemasu",
+        "en": "lose",
+        "vi": "thua"
+      },
+      {
+        "id": "m21_06",
+        "f": "{役|やく}に{立|た}ちます",
+        "r": "yaku ni tachimasu",
+        "en": "be useful",
+        "vi": "có ích"
+      },
+      {
+        "id": "m21_07",
+        "f": "{無駄|むだ}",
+        "r": "muda",
+        "en": "wasteful",
+        "vi": "lãng phí"
+      },
+      {
+        "id": "m21_08",
+        "f": "{不便|ふべん}",
+        "r": "fuben",
+        "en": "inconvenient",
+        "vi": "bất tiện"
+      },
+      {
+        "id": "m21_09",
+        "f": "{同|おな}じ",
+        "r": "onaji",
+        "en": "same",
+        "vi": "giống nhau"
+      },
+      {
+        "id": "m21_10",
+        "f": "すごい",
+        "r": "sugoi",
+        "en": "amazing / great",
+        "vi": "tuyệt vời / ghê"
+      },
+      {
+        "id": "m21_11",
+        "f": "{首相|しゅしょう}",
+        "r": "shushō",
+        "en": "prime minister",
+        "vi": "thủ tướng"
+      },
+      {
+        "id": "m21_12",
+        "f": "{政治|せいじ}",
+        "r": "seiji",
+        "en": "politics",
+        "vi": "chính trị"
+      },
+      {
+        "id": "m21_13",
+        "f": "ニュース",
+        "r": "nyūsu",
+        "en": "news",
+        "vi": "tin tức"
+      },
+      {
+        "id": "m21_14",
+        "f": "スピーチ",
+        "r": "supīchi",
+        "en": "speech",
+        "vi": "bài phát biểu"
+      },
+      {
+        "id": "m21_15",
+        "f": "{試合|しあい}",
+        "r": "shiai",
+        "en": "match / game",
+        "vi": "trận đấu"
+      },
+      {
+        "id": "m21_16",
+        "f": "アルバイト",
+        "r": "arubaito",
+        "en": "part-time job",
+        "vi": "việc làm thêm"
+      },
+      {
+        "id": "m21_17",
+        "f": "{意見|いけん}",
+        "r": "iken",
+        "en": "opinion",
+        "vi": "ý kiến"
+      },
+      {
+        "id": "m21_18",
+        "f": "{交通|こうつう}",
+        "r": "kōtsū",
+        "en": "traffic",
+        "vi": "giao thông"
+      }
+    ],
+    "b22": [
+      {
+        "id": "m22_01",
+        "f": "{着|き}ます",
+        "r": "kimasu",
+        "en": "wear (upper body)",
+        "vi": "mặc (áo/váy)"
+      },
+      {
+        "id": "m22_02",
+        "f": "はきます",
+        "r": "hakimasu",
+        "en": "wear (lower body/shoes)",
+        "vi": "mặc (quần) / đi (giày)"
+      },
+      {
+        "id": "m22_03",
+        "f": "かぶります",
+        "r": "kaburimasu",
+        "en": "put on (hat)",
+        "vi": "đội (mũ)"
+      },
+      {
+        "id": "m22_04",
+        "f": "かけます",
+        "r": "kakemasu",
+        "en": "wear (glasses)",
+        "vi": "đeo (kính)"
+      },
+      {
+        "id": "m22_05",
+        "f": "{生|う}まれます",
+        "r": "umaremasu",
+        "en": "be born",
+        "vi": "sinh ra"
+      },
+      {
+        "id": "m22_06",
+        "f": "コート",
+        "r": "kōto",
+        "en": "coat",
+        "vi": "áo khoác"
+      },
+      {
+        "id": "m22_07",
+        "f": "スーツ",
+        "r": "sūtsu",
+        "en": "suit",
+        "vi": "bộ com-lê"
+      },
+      {
+        "id": "m22_08",
+        "f": "セーター",
+        "r": "sētā",
+        "en": "sweater",
+        "vi": "áo len"
+      },
+      {
+        "id": "m22_09",
+        "f": "{帽子|ぼうし}",
+        "r": "bōshi",
+        "en": "hat / cap",
+        "vi": "cái mũ"
+      },
+      {
+        "id": "m22_10",
+        "f": "{眼鏡|めがね}",
+        "r": "megane",
+        "en": "glasses",
+        "vi": "kính mắt"
+      },
+      {
+        "id": "m22_11",
+        "f": "よく",
+        "r": "yoku",
+        "en": "often",
+        "vi": "thường hay"
+      },
+      {
+        "id": "m22_12",
+        "f": "おめでとうございます",
+        "r": "omedetō gozaimasu",
+        "en": "congratulations",
+        "vi": "chúc mừng"
+      },
+      {
+        "id": "m22_13",
+        "f": "こちら",
+        "r": "kochira",
+        "en": "this way / this person",
+        "vi": "lối này / vị này"
+      },
+      {
+        "id": "m22_14",
+        "f": "{家賃|やちん}",
+        "r": "yachin",
+        "en": "house rent",
+        "vi": "tiền thuê nhà"
+      },
+      {
+        "id": "m22_15",
+        "f": "{和室|わしつ}",
+        "r": "washitsu",
+        "en": "Japanese-style room",
+        "vi": "phòng kiểu Nhật"
+      },
+      {
+        "id": "m22_16",
+        "f": "{押|お}し{入|い}れ",
+        "r": "oshiire",
+        "en": "closet",
+        "vi": "tủ âm tường"
+      },
+      {
+        "id": "m22_17",
+        "f": "{布団|ふとん}",
+        "r": "futon",
+        "en": "Japanese bedding",
+        "vi": "chăn đệm Nhật"
+      },
+      {
+        "id": "m22_18",
+        "f": "アパート",
+        "r": "apāto",
+        "en": "apartment",
+        "vi": "căn hộ / chung cư"
+      }
+    ],
+    "b23": [
+      {
+        "id": "m23_01",
+        "f": "{回|まわ}します",
+        "r": "mawashimasu",
+        "en": "turn / rotate",
+        "vi": "xoay / vặn"
+      },
+      {
+        "id": "m23_02",
+        "f": "{引|ひ}きます",
+        "r": "hikimasu",
+        "en": "pull",
+        "vi": "kéo"
+      },
+      {
+        "id": "m23_03",
+        "f": "{変|か}えます",
+        "r": "kaemasu",
+        "en": "change",
+        "vi": "thay đổi"
+      },
+      {
+        "id": "m23_04",
+        "f": "{触|さわ}ります",
+        "r": "sawarimasu",
+        "en": "touch",
+        "vi": "chạm vào / sờ"
+      },
+      {
+        "id": "m23_05",
+        "f": "{動|うご}きます",
+        "r": "ugokimasu",
+        "en": "move / work (machine)",
+        "vi": "chuyển động / chạy"
+      },
+      {
+        "id": "m23_06",
+        "f": "{歩|ある}きます",
+        "r": "arukimasu",
+        "en": "walk",
+        "vi": "đi bộ"
+      },
+      {
+        "id": "m23_07",
+        "f": "{渡|わた}ります",
+        "r": "watarimasu",
+        "en": "cross (a street/bridge)",
+        "vi": "băng qua / đi qua"
+      },
+      {
+        "id": "m23_08",
+        "f": "{気|き}をつけます",
+        "r": "ki o tsukemasu",
+        "en": "be careful",
+        "vi": "chú ý / cẩn thận"
+      },
+      {
+        "id": "m23_09",
+        "f": "{引|ひ}っ{越|こ}しします",
+        "r": "hikkoshi shimasu",
+        "en": "move house",
+        "vi": "chuyển nhà"
+      },
+      {
+        "id": "m23_10",
+        "f": "{音|おと}",
+        "r": "oto",
+        "en": "sound / noise",
+        "vi": "âm thanh / tiếng động"
+      },
+      {
+        "id": "m23_11",
+        "f": "{機械|きかい}",
+        "r": "kikai",
+        "en": "machine",
+        "vi": "máy móc"
+      },
+      {
+        "id": "m23_12",
+        "f": "{故障|こしょう}",
+        "r": "koshō",
+        "en": "breakdown / out of order",
+        "vi": "hỏng hóc"
+      },
+      {
+        "id": "m23_13",
+        "f": "{道|みち}",
+        "r": "michi",
+        "en": "road / way",
+        "vi": "con đường"
+      },
+      {
+        "id": "m23_14",
+        "f": "{交差点|こうさてん}",
+        "r": "kōsaten",
+        "en": "intersection",
+        "vi": "ngã tư"
+      },
+      {
+        "id": "m23_15",
+        "f": "{信号|しんごう}",
+        "r": "shingō",
+        "en": "traffic light",
+        "vi": "đèn giao thông"
+      },
+      {
+        "id": "m23_16",
+        "f": "{角|かど}",
+        "r": "kado",
+        "en": "corner",
+        "vi": "góc đường"
+      },
+      {
+        "id": "m23_17",
+        "f": "{橋|はし}",
+        "r": "hashi",
+        "en": "bridge",
+        "vi": "cây cầu"
+      },
+      {
+        "id": "m23_18",
+        "f": "{駐車場|ちゅうしゃじょう}",
+        "r": "chūshajō",
+        "en": "parking lot",
+        "vi": "bãi đỗ xe"
+      }
+    ],
+    "b24": [
+      {
+        "id": "m24_01",
+        "f": "くれます",
+        "r": "kuremasu",
+        "en": "give (to me)",
+        "vi": "cho / tặng (tôi)"
+      },
+      {
+        "id": "m24_02",
+        "f": "{連|つ}れて{行|い}きます",
+        "r": "tsurete ikimasu",
+        "en": "take someone along",
+        "vi": "dẫn đi"
+      },
+      {
+        "id": "m24_03",
+        "f": "{連|つ}れて{来|き}ます",
+        "r": "tsurete kimasu",
+        "en": "bring someone along",
+        "vi": "dẫn đến"
+      },
+      {
+        "id": "m24_04",
+        "f": "{送|おく}ります",
+        "r": "okurimasu",
+        "en": "escort / see off",
+        "vi": "tiễn / đưa về"
+      },
+      {
+        "id": "m24_05",
+        "f": "{紹介|しょうかい}します",
+        "r": "shōkai shimasu",
+        "en": "introduce",
+        "vi": "giới thiệu"
+      },
+      {
+        "id": "m24_06",
+        "f": "{案内|あんない}します",
+        "r": "annai shimasu",
+        "en": "show around / guide",
+        "vi": "hướng dẫn / dẫn đường"
+      },
+      {
+        "id": "m24_07",
+        "f": "{説明|せつめい}します",
+        "r": "setsumei shimasu",
+        "en": "explain",
+        "vi": "giải thích"
+      },
+      {
+        "id": "m24_08",
+        "f": "おじいさん",
+        "r": "ojīsan",
+        "en": "grandfather / old man",
+        "vi": "ông / cụ ông"
+      },
+      {
+        "id": "m24_09",
+        "f": "おばあさん",
+        "r": "obāsan",
+        "en": "grandmother / old woman",
+        "vi": "bà / cụ bà"
+      },
+      {
+        "id": "m24_10",
+        "f": "{準備|じゅんび}",
+        "r": "junbi",
+        "en": "preparation",
+        "vi": "sự chuẩn bị"
+      },
+      {
+        "id": "m24_11",
+        "f": "{意味|いみ}",
+        "r": "imi",
+        "en": "meaning",
+        "vi": "ý nghĩa"
+      },
+      {
+        "id": "m24_12",
+        "f": "お{菓子|かし}",
+        "r": "okashi",
+        "en": "sweets / snacks",
+        "vi": "bánh kẹo"
+      },
+      {
+        "id": "m24_13",
+        "f": "{全部|ぜんぶ}",
+        "r": "zenbu",
+        "en": "all",
+        "vi": "toàn bộ / tất cả"
+      },
+      {
+        "id": "m24_14",
+        "f": "{自分|じぶん}で",
+        "r": "jibun de",
+        "en": "by oneself",
+        "vi": "tự mình"
+      },
+      {
+        "id": "m24_15",
+        "f": "ほかに",
+        "r": "hoka ni",
+        "en": "besides / other",
+        "vi": "ngoài ra / khác"
+      }
+    ],
+    "b25": [
+      {
+        "id": "m25_01",
+        "f": "{考|かんが}えます",
+        "r": "kangaemasu",
+        "en": "think / consider",
+        "vi": "suy nghĩ / cân nhắc"
+      },
+      {
+        "id": "m25_02",
+        "f": "{着|つ}きます",
+        "r": "tsukimasu",
+        "en": "arrive",
+        "vi": "đến nơi"
+      },
+      {
+        "id": "m25_03",
+        "f": "{留学|りゅうがく}します",
+        "r": "ryūgaku shimasu",
+        "en": "study abroad",
+        "vi": "du học"
+      },
+      {
+        "id": "m25_04",
+        "f": "{年|とし}を{取|と}ります",
+        "r": "toshi o torimasu",
+        "en": "grow old",
+        "vi": "thêm tuổi / già đi"
+      },
+      {
+        "id": "m25_05",
+        "f": "{田舎|いなか}",
+        "r": "inaka",
+        "en": "countryside / hometown",
+        "vi": "nông thôn / quê"
+      },
+      {
+        "id": "m25_06",
+        "f": "{大使館|たいしかん}",
+        "r": "taishikan",
+        "en": "embassy",
+        "vi": "đại sứ quán"
+      },
+      {
+        "id": "m25_07",
+        "f": "グループ",
+        "r": "gurūpu",
+        "en": "group",
+        "vi": "nhóm"
+      },
+      {
+        "id": "m25_08",
+        "f": "チャンス",
+        "r": "chansu",
+        "en": "chance / opportunity",
+        "vi": "cơ hội"
+      },
+      {
+        "id": "m25_09",
+        "f": "{億|おく}",
+        "r": "oku",
+        "en": "hundred million",
+        "vi": "trăm triệu"
+      },
+      {
+        "id": "m25_10",
+        "f": "もし",
+        "r": "moshi",
+        "en": "if",
+        "vi": "nếu giả sử"
+      },
+      {
+        "id": "m25_11",
+        "f": "いくら",
+        "r": "ikura",
+        "en": "no matter how much",
+        "vi": "dù bao nhiêu đi nữa"
+      },
+      {
+        "id": "m25_12",
+        "f": "{転勤|てんきん}",
+        "r": "tenkin",
+        "en": "job transfer",
+        "vi": "chuyển công tác"
+      },
+      {
+        "id": "m25_13",
+        "f": "{頑張|がんば}ります",
+        "r": "ganbarimasu",
+        "en": "do one's best",
+        "vi": "cố gắng"
+      },
+      {
+        "id": "m25_14",
+        "f": "どうぞお{元気|げんき}で",
+        "r": "dōzo ogenki de",
+        "en": "please take care",
+        "vi": "chúc giữ gìn sức khỏe"
+      },
+      {
+        "id": "m25_15",
+        "f": "お{世話|せわ}になりました",
+        "r": "osewa ni narimashita",
+        "en": "thank you for your help",
+        "vi": "cảm ơn đã giúp đỡ thời gian qua"
+      }
+    ]
+  }
+}

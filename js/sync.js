@@ -25,6 +25,7 @@ const Store = (() => {
     grammarDone: {},
     grammarScore: {},
     lookupHistory: [],
+    mockHistory: [],
     podcasts: [],
     updatedAt: 0
   });

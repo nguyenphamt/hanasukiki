@@ -28,11 +28,11 @@
       .sort((a, b) => (b[1].lapses || 0) - (a[1].lapses || 0));
     for (const [k] of srsEntries) {
       if (picked.length >= 8) break;
-      const isJa = k.startsWith('ja:') || k.startsWith('jv:') || k.startsWith('gr:');
+      const isJa = k.startsWith('ja:') || k.startsWith('jv:') || k.startsWith('gr:') || k.startsWith('mn:');
       const it = findItem(k);
       if (!it) continue;
       if (k.startsWith('mv:')) { if (it.lang === lang) push(it.word); }
-      else if (lang === 'ja' && isJa) push(it.k || it.word || '');
+      else if (lang === 'ja' && isJa) push(it.k || (it.f ? App.furi(it.f).plain : '') || it.word || '');
       else if (lang === 'en' && !isJa) push(it.blank || '');
     }
 
