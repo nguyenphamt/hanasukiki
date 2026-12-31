@@ -13,7 +13,15 @@ function toast(msg, ms = 2600) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
 }
-const App = { installEvt: null };
+const App = { installEvt: null, errors: [] };
+function logErr(msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  App.errors.unshift(`${t} · ${String(msg || 'Lỗi không rõ').slice(0, 180)}`);
+  if (App.errors.length > 15) App.errors.length = 15;
+}
+function buzz(pat = 15) {
+  try { if (Store.settings.haptic !== false && navigator.vibrate) navigator.vibrate(pat); } catch (_) { }
+}
 
 /* ---------------- Dữ liệu ---------------- */
 const D = { kana: null, ja: null, vocab: null, grammar: null, particles: null, en: null };
@@ -360,6 +368,10 @@ route('', v => {
       <div style="min-width:0"><b>${due ? `🔁 Ôn hôm nay (${due} thẻ)` : '✅ Đã ôn xong hôm nay'}</b><br><small class="muted">${due ? 'Gom mọi thẻ đến hạn (Anh · Nhật · Sổ tay)' : 'Không còn thẻ đến hạn'} · tổng ${SRS.count()} thẻ</small></div>
       <span class="btn sm ${due ? 'primary' : ''}">${due ? 'Ôn ngay →' : 'Xem'}</span>
     </a>
+    <div class="home-search">
+      <input type="search" id="homeSearch" placeholder="🔎 Tìm nhanh từ N5, mẫu câu, ngữ pháp, Sổ tay…" autocomplete="off">
+      <div id="homeSearchRes"></div>
+    </div>
     <div class="grid2 home-quick">
       ${tile('#/listen-auto', '🎧', 'Nghe thụ động', 'Anh & Nhật · rảnh tay', 'compact')}
       ${tile('#/podcast', '🎙️', 'Podcast AI', 'Hội thoại từ từ bạn học', 'compact')}
@@ -384,6 +396,60 @@ route('', v => {
     </div>
     ${androidTip()}`;
   const hb = $('#hideTip'); if (hb) hb.onclick = () => { Store.set('hideTip', true); $('#tip').remove(); };
+  const searchAll = q => {
+    const s = q.trim().toLowerCase();
+    if (!s) return [];
+    const out = [];
+    const push = (tag, title, sub, say, lang, href) => { if (out.length < 15) out.push({ tag, title, sub, say, lang, href }); };
+    for (const m of (Store.data.myVocab || [])) {
+      if ([m.word, m.ipa, m.vi, m.tag].some(x => String(x || '').toLowerCase().includes(s)))
+        push('Sổ tay', m.word, [m.ipa, m.vi].filter(Boolean).join(' · '), m.word, m.lang === 'ja' ? JA : EN());
+    }
+    for (const w of ((D.vocab && D.vocab.words) || [])) {
+      if ([w.k, w.r, w.en, w.vi].some(x => String(x || '').toLowerCase().includes(s)))
+        push('N5', w.k, `${w.r} · ${w.vi}`, w.k, JA);
+    }
+    for (const p of ((D.ja && D.ja.phrases) || [])) {
+      const f = furi(p.f);
+      if ([f.plain, f.kana, p.r, p.vi].some(x => String(x || '').toLowerCase().includes(s)))
+        push('Mẫu câu', f.plain, `${p.r} · ${p.vi}`, f.plain, JA);
+    }
+    for (const l of ((D.grammar && D.grammar.lessons) || [])) {
+      for (const pt of (l.points || [])) {
+        if ((l.title + ' ' + pt.formula + ' ' + pt.desc).toLowerCase().includes(s))
+          push('Ngữ pháp', `Bài ${l.num}: ${pt.formula}`, pt.desc, '', '', `#/ja/grammar?b=${l.id}`);
+        for (const ex of (pt.examples || [])) {
+          const f = furi(ex.f);
+          if ([f.plain, f.kana, ex.r, ex.vi].some(x => String(x || '').toLowerCase().includes(s)))
+            push('Ngữ pháp', f.plain, `Bài ${l.num} · ${ex.vi}`, f.plain, JA, `#/ja/grammar?b=${l.id}`);
+        }
+      }
+    }
+    for (const e of ((D.en && D.en.listen) || [])) {
+      if ([e.text, e.said, e.vi].some(x => String(x || '').toLowerCase().includes(s)))
+        push('EN', e.text, e.vi, e.text, EN());
+    }
+    return out;
+  };
+  const hs = $('#homeSearch'), hsr = $('#homeSearchRes');
+  if (hs && hsr) {
+    hs.oninput = () => {
+      const q = hs.value.trim();
+      if (!q) { hsr.innerHTML = ''; return; }
+      const hits = searchAll(q);
+      hsr.innerHTML = hits.length ? hits.map(h => `
+        <div class="hs-item">
+          <div style="flex:1;min-width:0">
+            <div class="row" style="gap:6px"><span class="hs-tag">${esc(h.tag)}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.title)}</b></div>
+            <small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.sub)}</small>
+          </div>
+          <div class="row" style="flex:none;gap:4px">
+            ${h.say ? sayBtn(h.say, h.lang, 1, '🔊') : ''}
+            ${h.href ? `<a class="btn sm" href="${h.href}">Mở</a>` : ''}
+          </div>
+        </div>`).join('') : '<div class="card soft"><small class="muted">Không tìm thấy kết quả nào.</small></div>';
+    };
+  }
   checkVoices($('#voiceWarn'));
   bindInstall();
 });
@@ -2438,7 +2504,12 @@ route('settings', v => {
       ${vs.length ? '' : `<small class="muted">⚠️ Chưa thấy danh sách giọng ${prefix === 'ja' ? 'tiếng Nhật' : 'ENG'} — thử bấm nút ▶ bên dưới, nếu không có tiếng hãy cài giọng trong Cài đặt Android.</small>`}`;
   };
   v.innerHTML = `
-    <div class="card"><h3>🎨 Giao diện</h3>${seg('theme', [['auto', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']])}</div>
+    <div class="card"><h3>🎨 Giao diện</h3>
+      ${seg('theme', [['auto', 'Tự động'], ['light', 'Sáng'], ['dark', 'Tối']])}
+      <label class="f">Cỡ chữ</label>
+      ${seg('fontSize', [['sm', 'Nhỏ'], ['md', 'Vừa'], ['lg', 'Lớn']])}
+      <div class="switch" style="margin-top:8px"><label for="hapticChk"><b>Rung nhẹ phản hồi</b><br><small class="muted">Rung ngắn khi đúng / sai trong lúc luyện tập</small></label><input type="checkbox" id="hapticChk" ${s.haptic !== false ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--primary)"></div>
+    </div>
 
     <div class="card"><h3>🔊 Giọng đọc</h3>
       <div class="card soft" style="margin-top:0" id="diag"></div>
@@ -2510,7 +2581,13 @@ route('settings', v => {
       <button class="btn block" id="checkUpd" style="margin-top:6px">🔄 Kiểm tra & cập nhật bản mới</button>
       <button class="btn block" id="showTip" style="margin-top:6px">Hiện lại hướng dẫn Android</button>
       <button class="btn bad block" id="reset" style="margin-top:6px">Xóa toàn bộ tiến độ học</button>
-      <p class="muted center"><small>Phiên bản 1.2.0 · Dữ liệu lưu cục bộ trên máy</small></p>
+      <details style="margin-top:10px">
+        <summary class="muted" style="cursor:pointer;font-size:.85rem">🐞 Nhật ký lỗi phiên này (${App.errors.length})</summary>
+        <div class="card soft" style="margin-top:6px;padding:8px">
+          ${App.errors.length ? App.errors.map(e => `<div style="font-size:.75rem;margin:2px 0;word-break:break-word">• ${esc(e)}</div>`).join('') + '<button class="btn sm" id="copyErr" style="margin-top:6px">📋 Copy nhật ký</button>' : '<small class="muted">Không có lỗi nào trong phiên này.</small>'}
+        </div>
+      </details>
+      <p class="muted center"><small>Phiên bản 1.2.1 · Dữ liệu lưu cục bộ trên máy</small></p>
     </div>`;
 
   $$('[data-set]', v).forEach(b => b.onclick = () => {
@@ -2522,7 +2599,7 @@ route('settings', v => {
       const gv = $('#goalV', v); if (gv) gv.textContent = val;
       const gc = $('#goalCustom', v); if (gc) gc.value = val;
     }
-    if (key === 'theme') applyTheme();
+    if (key === 'theme' || key === 'fontSize') applyTheme();
     if (key === 'provider') { $('#gemBox').hidden = val !== 'gemini'; $('#groqBox').hidden = val !== 'groq'; }
     if (key === 'enLang') render();
   });
@@ -2601,6 +2678,8 @@ route('settings', v => {
     } catch (e) { location.reload(); }
   };
   $('#showTip').onclick = () => { Store.set('hideTip', false); location.hash = '#/'; };
+  const hc = $('#hapticChk'); if (hc) hc.onchange = e => Store.set('haptic', e.target.checked);
+  const ce = $('#copyErr'); if (ce) ce.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(App.errors.join('\n')).then(() => toast('Đã copy nhật ký lỗi')); };
   $('#reset').onclick = () => { if (confirm('Xóa toàn bộ tiến độ, thẻ ôn tập và bài học AI? (API key được giữ lại)')) { Store.reset(); toast('Đã xóa tiến độ'); render(); } };
   bindInstall();
 });
@@ -2612,6 +2691,7 @@ function applyTheme() {
   const t = Store.settings.theme;
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.fs = Store.settings.fontSize || 'md';
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#132022' : '#0f766e';
 }
 function updateNet() { $('#netBadge').hidden = navigator.onLine; }
@@ -2621,6 +2701,8 @@ window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 
 async function init() {
+  window.addEventListener('error', e => logErr(e.message || 'Script error'));
+  window.addEventListener('unhandledrejection', e => logErr((e.reason && e.reason.message) || String(e.reason || 'Promise error')));
   applyTheme();
   if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener && mq.addEventListener('change', applyTheme); }
   updateNet();
@@ -2661,4 +2743,4 @@ async function init() {
     }).catch(() => { });
   }
 }
-Object.assign(App, { $, $$, esc, sleep, shuffle, toast, JA, EN, furi, D, route, onCleanup, setTitle, sayBtn, srsBtn, aiKeyCard, findItem, init });
+Object.assign(App, { $, $$, esc, sleep, shuffle, toast, buzz, JA, EN, furi, D, route, onCleanup, setTitle, sayBtn, srsBtn, aiKeyCard, findItem, init });

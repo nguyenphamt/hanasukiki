@@ -5,7 +5,7 @@
    1. Ghép câu (order)  2. Chọn câu đáp (qa)  3. Nghe → chọn nghĩa (listen)
    ========================================================= */
 (() => {
-  const { $, $$, esc, shuffle, toast, JA, furi, D, route, setTitle, sayBtn, srsBtn } = App;
+  const { $, $$, esc, shuffle, toast, buzz, JA, furi, D, route, setTitle, sayBtn, srsBtn } = App;
 
   /* Tách markup Furigana thành các mảnh từ gọn (~3–6 mảnh) để ghép câu */
   function splitJaChunks(markup) {
@@ -229,7 +229,7 @@
           const userStr = chosen.map(c => furi(c.raw).plain).join('');
           const ansStr = q.plain;
           picked = userStr === ansStr;
-          if (picked) ok++; else wrong.push(q);
+          if (picked) { ok++; buzz(15); } else { wrong.push(q); buzz([25, 40, 25]); }
           Speech.speak(q.plain, JA, 1);
           draw();
         };
@@ -238,7 +238,7 @@
           if (locked) return;
           locked = true;
           picked = +b.dataset.opt;
-          if (q.opts[picked].ok) ok++; else wrong.push(q);
+          if (q.opts[picked].ok) { ok++; buzz(15); } else { wrong.push(q); buzz([25, 40, 25]); }
           draw();
         });
       }

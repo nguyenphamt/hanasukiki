@@ -1,6 +1,5 @@
-/* Service Worker: mở app nhanh & học được khi mất mạng.
-   Chiến lược: stale-while-revalidate cho file cùng domain; API bên ngoài (AI, GitHub) đi thẳng mạng. */
-const CACHE = 'nihon-v1.2.0';
+/* Service Worker: ưu tiên mạng (Network-First) để luôn nhận bản mới ngay khi có 4G; mất mạng mới dùng cache. */
+const CACHE = 'nihon-v1.2.1';
 const SHELL = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/sync.js', './js/srs.js', './js/audio-speech.js', './js/ai-coach.js', './js/app.js', './js/grammar-practice.js', './js/podcast.js',
@@ -29,12 +28,16 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req)
+      const network = fetch(req, { cache: 'no-cache' })
         .then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; })
         .catch(() => null);
-      if (cached) { e.waitUntil(network); return cached; }
-      const res = await network;
-      if (res) return res;
+      if (cached) e.waitUntil(network);
+      const fast = await Promise.race([
+        network,
+        new Promise(r => setTimeout(() => r(null), cached ? 4000 : 10000))
+      ]);
+      if (fast) return fast;
+      if (cached) return cached;
       if (req.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
       return Response.error();
     })
